@@ -46,5 +46,5 @@ dans Metricool. Benjamin relit et valide ; rien ne part sans lui.
 ## Limites connues
 
 - Offre gratuite Metricool : 20 publications programmées par mois (3 par carrousel).
-- Instagram : 19 images acceptées par Metricool en programmation ; si une publication à
-  19 images échoue, passer à une version de 10 diapositives.
+- Instagram : carrousel de 19 images publié avec succès via Metricool le 6 décembre 2026
+  (« Jalousie ») ; 20 images au plus.
