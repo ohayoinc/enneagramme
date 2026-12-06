@@ -24,7 +24,7 @@ MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
 MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août",
               "sept.", "oct.", "nov.", "déc."]
 # Onglet Événements de la Page Facebook Ennéagramme (repli tant qu’un atelier n’a pas son lien d’événement)
-FACEBOOK_EVENEMENTS = "https://www.facebook.com/profile.php?id=1480261718497294&sk=events"
+FACEBOOK_EVENEMENTS = "https://www.facebook.com/profile.php?id=61596522684586&sk=events"
 CONTACT = "benjamin@ohayo.io"
 FLECHE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
