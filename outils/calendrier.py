@@ -170,8 +170,8 @@ def ics(ev):
         *([f"DTSTART:{f(dt(ev, 'debut'))}", f"DTEND:{f(fin_ou_defaut(ev))}"] if ev.get("debut") else
           [f"DTSTART;VALUE=DATE:{ev['date'].replace('-', '')}",
            f"DTEND;VALUE=DATE:{(date.fromisoformat(ev['date']) + timedelta(days=1)).strftime('%Y%m%d')}"]),
-        f"SUMMARY:{esc(ev['titre'])}", f"LOCATION:{esc(lieu_detail(ev))}",
-        f"DESCRIPTION:{esc(' '.join(ev.get('description', [])) + ' ' + SITE + '/evenement-' + ev['slug'] + '.html')}",
+        f"SUMMARY:{esc(ev['titre'])}", f"LOCATION:{esc(ev.get('visio') or lieu_detail(ev))}",
+        f"DESCRIPTION:{esc(' '.join(ev.get('description', [])) + (' Visioconférence : ' + ev['visio'] if ev.get('visio') else '') + ' ' + SITE + '/evenement-' + ev['slug'] + '.html')}",
         f"URL:{SITE}/evenement-{ev['slug']}.html", "END:VEVENT", "END:VCALENDAR", ""])
 
 
@@ -258,12 +258,20 @@ def page_evenement(ev, head, corps, infolettre, fin, aujourd_hui):
         bouton = '<span class="pill pill--line" aria-disabled="true">Complet</span>'
     elif passe:
         bouton = '<a class="pill pill--ink" href="calendrier.html">Voir les prochaines dates</a>'
+    elif not ev.get("inscription") and ev.get("visio"):
+        # atelier ouvert sans inscription : on rejoint directement la visio
+        bouton = f'<a class="pill pill--ink" href="{e(ev["visio"])}" target="_blank" rel="noopener">Rejoindre la visio {FLECHE}</a>'
     elif not ev.get("inscription"):
         # lien d'inscription pas encore créé
         bouton = '<span class="pill pill--line pill--soon" aria-disabled="true">Inscription à venir</span>'
     else:
         cible = ' target="_blank" rel="noopener"' if externe else ""
         bouton = f'<a class="pill pill--ink" href="{e(resa)}"{cible}>S’inscrire {FLECHE}</a>'
+    if not passe and not ev.get("complet"):
+        if ev.get("visio") and ev.get("inscription"):
+            bouton += f'\n          <a class="pill pill--line" href="{e(ev["visio"])}" target="_blank" rel="noopener">Rejoindre la visio {FLECHE}</a>'
+        if ev.get("facebook"):
+            bouton += f'\n          <a class="pill pill--line" href="{e(ev["facebook"])}" target="_blank" rel="noopener">Événement Facebook</a>'
     l = ev["lieu"]
     carte = ""
     if not l.get("en_ligne") and (l.get("adresse") or (l.get("nom") and l["nom"] != "Lieu à confirmer")):
@@ -298,7 +306,7 @@ def page_evenement(ev, head, corps, infolettre, fin, aujourd_hui):
       <dl class="ev-infos">
         <div><dt>Date</dt><dd>{e(date_longue(ev))}</dd></div>
         <div><dt>Horaire</dt><dd>{horaire_detail(ev)}</dd></div>
-        <div><dt>Lieu</dt><dd>{e(lieu_detail(ev))}{carte}</dd></div>
+        <div><dt>Lieu</dt><dd>{e(lieu_detail(ev))}{carte}{(' <a class="textlink" style="margin-top:.4rem" href="' + e(ev['visio']) + '" target="_blank" rel="noopener">Lien Google Meet</a>') if ev.get('visio') else ''}</dd></div>
         <div><dt>Tarif</dt><dd>{e(ev.get('prix', ''))}</dd></div>
         <div><dt>Groupe</dt><dd>{e(ev.get('places', ''))}</dd></div>
       </dl>
