@@ -10,13 +10,63 @@
  * Voir api/newsletter-config.example.php.
  */
 
-header('Content-Type: application/json; charset=utf-8');
+// Le script newsletter.js envoie « Accept: application/json ». Sans lui
+// (script bloqué par un bloqueur de publicité, pas encore chargé, JavaScript
+// désactivé), le navigateur envoie le formulaire classiquement : on répond
+// alors par une page HTML lisible au lieu du JSON brut.
+$wantsJson = stripos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false
+    || stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== false;
+
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 function respond(int $status, array $body): void {
+    global $wantsJson;
     http_response_code($status);
-    echo json_encode($body, JSON_UNESCAPED_UNICODE);
+    if ($wantsJson) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($body, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    $ok      = !empty($body['ok']);
+    $title   = $ok ? 'Merci' : 'Inscription non enregistrée';
+    $message = htmlspecialchars((string) ($body['message'] ?? ''), ENT_QUOTES, 'UTF-8');
+    // Retour à la page d'origine si elle est sur le site, sinon à l'accueil.
+    $back = '/';
+    $ref  = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+    $host = (string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+    if ($ref !== '' && $host !== '' && parse_url($ref, PHP_URL_HOST) === $host) {
+        $back = $ref;
+    }
+    $back  = htmlspecialchars($back, ENT_QUOTES, 'UTF-8');
+    $label = $ok ? 'Retour au site' : 'Revenir au formulaire';
+    echo <<<HTML
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{$title} | Enneagramme.co</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#111;font:17px/1.6 "Helvetica Neue",Arial,sans-serif;padding:24px;box-sizing:border-box}
+  main{max-width:520px;text-align:center}
+  h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+  p{margin:0 0 32px;color:#444}
+  a{display:inline-block;background:#111;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-size:14px;letter-spacing:.04em}
+  a:hover{background:#333}
+</style>
+</head>
+<body>
+<main>
+  <h1>{$title}</h1>
+  <p>{$message}</p>
+  <a href="{$back}">{$label}</a>
+</main>
+</body>
+</html>
+HTML;
     exit;
 }
 
