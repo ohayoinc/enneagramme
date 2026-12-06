@@ -2,3 +2,5 @@
 newsletter-config.php
 .env
 /carrousels/
+__pycache__/
+*.pyc
