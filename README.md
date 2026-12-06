@@ -78,3 +78,18 @@ Ajouter une vidéo : l'ajouter dans `donnees/videos.json`, déposer `ID-640.webp
 Les articles sont rédigés dans `contenu/articles/` et publiés automatiquement à leur date
 (un par lundi) par `outils/publier.py`, que la tâche GitHub « Publication programmée des articles »
 lance chaque matin. Voir `contenu/articles/LISEZMOI.md`.
+
+## Carrousels (Instagram, Facebook, YouTube, fiche Google)
+
+Chaque article publié peut devenir un carrousel. La trame (déroulé, règles d'écriture, formats et légendes
+par plateforme) est dans [`contenu/carrousels/TRAME.md`](contenu/carrousels/TRAME.md), avec un exemple complet
+(`2026-11-30-epuisement-professionnel-profils-enneagramme.txt`).
+
+```bash
+python3 outils/carrousel.py liste            # articles publiés et carrousels existants
+python3 outils/carrousel.py trame <slug>     # pré-remplit la trame à partir de l'article publié
+python3 outils/carrousel.py images <slug>    # PNG + légendes dans carrousels/<slug>/ (non versionné)
+```
+
+Les images sont produites par Chromium via Playwright pour Node (`npm install playwright` puis
+`npx playwright install chromium` sur un nouveau poste).
