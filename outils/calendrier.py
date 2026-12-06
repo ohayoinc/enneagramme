@@ -23,6 +23,8 @@ MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
         "septembre", "octobre", "novembre", "décembre"]
 MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août",
               "sept.", "oct.", "nov.", "déc."]
+# Onglet Événements de la Page Facebook Ennéagramme (repli tant qu’un atelier n’a pas son lien d’événement)
+FACEBOOK_EVENEMENTS = "https://www.facebook.com/profile.php?id=1480261718497294&sk=events"
 CONTACT = "benjamin@ohayo.io"
 FLECHE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
@@ -258,19 +260,17 @@ def page_evenement(ev, head, corps, infolettre, fin, aujourd_hui):
         bouton = '<span class="pill pill--line" aria-disabled="true">Complet</span>'
     elif passe:
         bouton = '<a class="pill pill--ink" href="calendrier.html">Voir les prochaines dates</a>'
-    elif not ev.get("inscription") and ev.get("visio"):
-        # atelier ouvert sans inscription : on rejoint directement la visio
-        bouton = f'<a class="pill pill--ink" href="{e(ev["visio"])}" target="_blank" rel="noopener">Rejoindre la visio {FLECHE}</a>'
     elif not ev.get("inscription"):
-        # lien d'inscription pas encore créé
-        bouton = '<span class="pill pill--line pill--soon" aria-disabled="true">Inscription à venir</span>'
+        # Sans lien d’inscription : l’événement Facebook (ou l’onglet Événements de la Page en attendant)
+        fb = ev.get("facebook") or FACEBOOK_EVENEMENTS
+        bouton = f'<a class="pill pill--ink" href="{e(fb)}" target="_blank" rel="noopener">S’inscrire sur Facebook {FLECHE}</a>'
     else:
         cible = ' target="_blank" rel="noopener"' if externe else ""
         bouton = f'<a class="pill pill--ink" href="{e(resa)}"{cible}>S’inscrire {FLECHE}</a>'
     if not passe and not ev.get("complet"):
-        if ev.get("visio") and ev.get("inscription"):
+        if ev.get("visio"):
             bouton += f'\n          <a class="pill pill--line" href="{e(ev["visio"])}" target="_blank" rel="noopener">Rejoindre la visio {FLECHE}</a>'
-        if ev.get("facebook"):
+        if ev.get("facebook") and ev.get("inscription"):
             bouton += f'\n          <a class="pill pill--line" href="{e(ev["facebook"])}" target="_blank" rel="noopener">Événement Facebook</a>'
     l = ev["lieu"]
     carte = ""
