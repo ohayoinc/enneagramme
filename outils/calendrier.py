@@ -67,8 +67,8 @@ def horaire_detail(ev):
 
 
 def fin_ou_defaut(ev):
-    """Fin réelle, ou début + 1 h 30 pour les fichiers d'agenda quand la fin n'est pas précisée."""
-    return dt(ev, "fin") if ev.get("fin") else dt(ev, "debut") + timedelta(minutes=90)
+    """Fin réelle, ou début + 1 h (durée d’un atelier) pour les fichiers d'agenda quand la fin n'est pas précisée."""
+    return dt(ev, "fin") if ev.get("fin") else dt(ev, "debut") + timedelta(minutes=60)
 
 
 def lieu_court(ev):
