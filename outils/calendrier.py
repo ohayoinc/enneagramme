@@ -263,7 +263,7 @@ def page_evenement(ev, head, corps, infolettre, fin, aujourd_hui):
     elif not ev.get("inscription"):
         # Sans lien d’inscription : l’événement Facebook (ou l’onglet Événements de la Page en attendant)
         fb = ev.get("facebook") or FACEBOOK_EVENEMENTS
-        bouton = f'<a class="pill pill--ink" href="{e(fb)}" target="_blank" rel="noopener">S’inscrire sur Facebook {FLECHE}</a>'
+        bouton = f'<a class="pill pill--ink" href="{e(fb)}" target="_blank" rel="noopener">S’inscrire {FLECHE}</a>'
     else:
         cible = ' target="_blank" rel="noopener"' if externe else ""
         bouton = f'<a class="pill pill--ink" href="{e(resa)}"{cible}>S’inscrire {FLECHE}</a>'
