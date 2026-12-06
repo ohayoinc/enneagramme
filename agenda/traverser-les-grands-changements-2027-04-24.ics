@@ -4,12 +4,12 @@ PRODID:-//enneagramme.co//Calendrier//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:traverser-les-grands-changements-2027-04-24@enneagramme.co
-DTSTAMP:20261206T150052Z
+DTSTAMP:20261206T155915Z
 DTSTART:20270424T140000Z
 DTEND:20270424T150000Z
 SUMMARY:Traverser les grands changements
-LOCATION:En ligne\, par visioconférence
-DESCRIPTION:Explorer la façon dont chacun réagit aux transitions de vie\, et ce qui aide à les traverser sans se perdre de vue. https://enneagramme.co/evenement-traverser-les-grands-changements-2027-04-24.html
+LOCATION:https://meet.google.com/uhx-vsez-xgg
+DESCRIPTION:Explorer la façon dont chacun réagit aux transitions de vie\, et ce qui aide à les traverser sans se perdre de vue. Visioconférence : https://meet.google.com/uhx-vsez-xgg https://enneagramme.co/evenement-traverser-les-grands-changements-2027-04-24.html
 URL:https://enneagramme.co/evenement-traverser-les-grands-changements-2027-04-24.html
 END:VEVENT
 END:VCALENDAR

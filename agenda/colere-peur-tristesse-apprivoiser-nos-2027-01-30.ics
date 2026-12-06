@@ -4,12 +4,12 @@ PRODID:-//enneagramme.co//Calendrier//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:colere-peur-tristesse-apprivoiser-nos-2027-01-30@enneagramme.co
-DTSTAMP:20261206T150052Z
+DTSTAMP:20261206T155915Z
 DTSTART:20270130T150000Z
 DTEND:20270130T160000Z
 SUMMARY:Colère\, peur\, tristesse : apprivoiser nos émotions
-LOCATION:En ligne\, par visioconférence
-DESCRIPTION:Reconnaître ce que nos émotions cherchent à nous dire\, et la façon dont chaque profil de l’Ennéagramme les vit\, les cache ou les exprime. https://enneagramme.co/evenement-colere-peur-tristesse-apprivoiser-nos-2027-01-30.html
+LOCATION:https://meet.google.com/mxb-qerp-fun
+DESCRIPTION:Reconnaître ce que nos émotions cherchent à nous dire\, et la façon dont chaque profil de l’Ennéagramme les vit\, les cache ou les exprime. Visioconférence : https://meet.google.com/mxb-qerp-fun https://enneagramme.co/evenement-colere-peur-tristesse-apprivoiser-nos-2027-01-30.html
 URL:https://enneagramme.co/evenement-colere-peur-tristesse-apprivoiser-nos-2027-01-30.html
 END:VEVENT
 END:VCALENDAR

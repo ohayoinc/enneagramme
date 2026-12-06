@@ -4,12 +4,12 @@ PRODID:-//enneagramme.co//Calendrier//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:procrastination-passer-enfin-a-laction-2027-03-27@enneagramme.co
-DTSTAMP:20261206T150052Z
+DTSTAMP:20261206T155915Z
 DTSTART:20270327T140000Z
 DTEND:20270327T150000Z
 SUMMARY:Procrastination : passer enfin à l’action
-LOCATION:En ligne\, par visioconférence
-DESCRIPTION:Comprendre ce qui nous retient vraiment avant d’agir\, et repérer les leviers propres à chaque profil pour se mettre en mouvement. https://enneagramme.co/evenement-procrastination-passer-enfin-a-laction-2027-03-27.html
+LOCATION:https://meet.google.com/bpx-jxhm-tin
+DESCRIPTION:Comprendre ce qui nous retient vraiment avant d’agir\, et repérer les leviers propres à chaque profil pour se mettre en mouvement. Visioconférence : https://meet.google.com/bpx-jxhm-tin https://enneagramme.co/evenement-procrastination-passer-enfin-a-laction-2027-03-27.html
 URL:https://enneagramme.co/evenement-procrastination-passer-enfin-a-laction-2027-03-27.html
 END:VEVENT
 END:VCALENDAR

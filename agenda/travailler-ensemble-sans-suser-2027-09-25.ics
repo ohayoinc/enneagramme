@@ -4,12 +4,12 @@ PRODID:-//enneagramme.co//Calendrier//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:travailler-ensemble-sans-suser-2027-09-25@enneagramme.co
-DTSTAMP:20261206T150052Z
+DTSTAMP:20261206T155915Z
 DTSTART:20270925T140000Z
 DTEND:20270925T150000Z
 SUMMARY:Travailler ensemble sans s’user
-LOCATION:En ligne\, par visioconférence
-DESCRIPTION:Mieux collaborer en comprenant les besoins\, les forces et les points de friction de chaque profil au travail. https://enneagramme.co/evenement-travailler-ensemble-sans-suser-2027-09-25.html
+LOCATION:https://meet.google.com/ngk-mitv-sae
+DESCRIPTION:Mieux collaborer en comprenant les besoins\, les forces et les points de friction de chaque profil au travail. Visioconférence : https://meet.google.com/ngk-mitv-sae https://enneagramme.co/evenement-travailler-ensemble-sans-suser-2027-09-25.html
 URL:https://enneagramme.co/evenement-travailler-ensemble-sans-suser-2027-09-25.html
 END:VEVENT
 END:VCALENDAR
