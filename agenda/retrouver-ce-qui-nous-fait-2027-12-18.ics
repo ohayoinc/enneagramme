@@ -4,12 +4,12 @@ PRODID:-//enneagramme.co//Calendrier//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:retrouver-ce-qui-nous-fait-2027-12-18@enneagramme.co
-DTSTAMP:20261109T112012Z
+DTSTAMP:20261206T155915Z
 DTSTART:20271218T150000Z
-DTEND:20271218T163000Z
+DTEND:20271218T160000Z
 SUMMARY:Retrouver ce qui nous fait vibrer
-LOCATION:En ligne\, par visioconférence
-DESCRIPTION:Revenir à ce qui nous anime profondément\, au-delà des automatismes de notre profil\, pour bien commencer l’année qui vient. https://enneagramme.co/evenement-retrouver-ce-qui-nous-fait-2027-12-18.html
+LOCATION:https://meet.google.com/dvv-wmnu-xvt
+DESCRIPTION:Revenir à ce qui nous anime profondément\, au-delà des automatismes de notre profil\, pour bien commencer l’année qui vient. Visioconférence : https://meet.google.com/dvv-wmnu-xvt https://enneagramme.co/evenement-retrouver-ce-qui-nous-fait-2027-12-18.html
 URL:https://enneagramme.co/evenement-retrouver-ce-qui-nous-fait-2027-12-18.html
 END:VEVENT
 END:VCALENDAR

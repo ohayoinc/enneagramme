@@ -1,0 +1,171 @@
+article: jalousie-couple-enneagramme
+youtube: 1, 3, 15, 16, 19
+# 19 diapositives (Instagram : 20 au plus). Trame : contenu/carrousels/TRAME.md
+
+=== couverture
+surtitre: Couple · Jalousie
+titre: Votre jalousie *protège* quelque chose
+texte: Ce qu'elle dit de vous, selon votre profil de l'Ennéagramme
+
+=== idee
+surtitre: Le constat
+titre: « C'était *qui* ? »
+texte: Votre partenaire rit au téléphone avec un collègue. Rien de plus. Et pourtant, quelque chose se serre. La réponse est banale, mais le malaise reste toute la soirée.
+
+=== idee
+surtitre: Le repère
+titre: Une alarme, *pas un verdict*
+texte: Pour le psychologue David Buss, la jalousie signale une menace possible pour une relation à laquelle on tient. Comme un détecteur de fumée : utile, à condition de savoir s'il signale un vrai feu.
+
+=== idee
+surtitre: À ne pas confondre
+titre: Jalousie ou *envie* ?
+texte: L'envie porte sur ce que l'autre possède et que l'on voudrait avoir. La jalousie porte sur un lien que l'on a peur de perdre.
+
+=== idee
+surtitre: Avant de glisser
+titre: Lisez pour *vous-même*
+texte: Chaque profil s'organise autour d'un besoin central, et la jalousie se déclenche quand il semble menacé. Ne cherchez pas à deviner le profil de votre partenaire : c'est à chacun de découvrir le sien.
+
+=== profil
+numero: 1
+titre: Quand c'est *injuste*
+citation: Je respecte nos engagements. Quand il passe la soirée à s'amuser avec ses amis, je trouve ça injuste.
+libelle-signal: Ce qu'elle protège
+signal: Le sentiment de justice.
+libelle-aide: Sa forme
+aide: Les règles ne sont pas les mêmes pour tout le monde.
+
+=== profil
+numero: 2
+titre: La peur d'être *remplacé*
+citation: J'ai peur qu'une autre personne devienne plus importante pour elle que moi.
+libelle-signal: Ce qu'elle protège
+signal: Sa place dans la vie de l'autre.
+libelle-aide: Sa forme
+aide: La crainte de ne plus être indispensable.
+
+=== profil
+numero: 3
+titre: Suis-je *à la hauteur* ?
+citation: Quand il parle de son ex, je me demande si elle réussissait mieux que moi.
+libelle-signal: Ce qu'elle protège
+signal: Le sentiment d'être à la hauteur.
+libelle-aide: Sa forme
+aide: La comparaison.
+
+=== profil
+numero: 4
+titre: Ce qui *manque*
+citation: Les autres couples ont l'air de vivre quelque chose que nous ne vivons pas.
+libelle-signal: Ce qu'elle protège
+signal: Ce que l'on vit ensemble, face à ce qui semble manquer.
+libelle-aide: Sa forme
+aide: L'envie et le manque : ce que l'on n'a pas paraît toujours plus précieux.
+
+=== profil
+numero: 5
+titre: Le retrait *silencieux*
+citation: Je ne dis rien. Je prends mes distances et je me demande si je compte vraiment pour elle.
+libelle-signal: Ce qu'elle protège
+signal: Le sentiment de compter pour l'autre.
+libelle-aide: Sa forme
+aide: Le silence, puis le retrait.
+
+=== profil
+numero: 6
+titre: Les *scénarios*
+citation: Il ne répond pas depuis deux heures. J'ai déjà imaginé trois explications, aucune rassurante.
+libelle-signal: Ce qu'elle protège
+signal: La sécurité.
+libelle-aide: Sa forme
+aide: L'anxiété, qui alimente les scénarios et le soupçon.
+
+=== profil
+numero: 7
+titre: Les expériences *manquées*
+citation: Elle part en voyage avec ses amies. Je suis content pour elle, mais j'aurais voulu y être.
+libelle-signal: Ce qu'elle protège
+signal: Ne rien manquer de ce qui se vit.
+libelle-aide: Sa forme
+aide: Un pincement, autant pour l'expérience que pour le lien.
+
+=== profil
+numero: 8
+titre: Ne pas être *pris au dépourvu*
+citation: Je veux savoir où il est. Pas pour le surveiller : pour ne pas être pris au dépourvu.
+libelle-signal: Ce qu'elle protège
+signal: Ne pas être trahi.
+libelle-aide: Sa forme
+aide: Le besoin de contrôle.
+
+=== profil
+numero: 9
+titre: Niée, puis *ailleurs*
+citation: Je dis que ça ne me dérange pas. Trois semaines plus tard, j'explose pour une histoire de vaisselle.
+libelle-signal: Ce qu'elle protège
+signal: La paix du couple.
+libelle-aide: Sa forme
+aide: Le déni, puis une colère qui ressort sans lien apparent.
+
+=== idee
+surtitre: Ce que les neuf ont en commun
+titre: La jalousie parle moins de l'autre *que de soi*
+texte: Elle signale un besoin : être choisi, être juste, être à la hauteur, être en sécurité, ne pas être pris par surprise.
+
+=== liste
+surtitre: Quand l'alarme sonne
+titre: Quatre *étapes*
+- Séparez le fait de ce que vous en avez conclu.
+- Demandez-vous : qu'est-ce que je crains de perdre ?
+- Parlez de vous, pas de l'autre.
+- Rendez les attentes explicites, à tête reposée.
+
+=== idee
+surtitre: Parler de vous, pas de l'autre
+citation: Quand tu rentres tard sans me prévenir, je m'inquiète et je me sens mis de côté.
+texte: Plutôt que « Tu passes ton temps avec tes collègues ». La seconde phrase déclenche une défense ; la première ouvre une conversation.
+
+=== idee
+surtitre: Une limite à poser
+titre: Quand la jalousie *fait peur*
+texte: Surveillance, interdictions, menaces ou violence : on n'est plus dans la jalousie ordinaire. Parlez-en à un professionnel ou à une ressource d'aide spécialisée.
+
+=== fin
+titre: Lire l'article *complet*
+texte: Quand la jalousie a une histoire, et les réponses aux questions fréquentes. Enregistrez ce carrousel pour y revenir.
+
+=== legende-instagram
+Votre jalousie protège quelque chose.
+
+Ce n'est pas un défaut à corriger, c'est une alarme. Et ce qui la déclenche n'est pas le même pour tout le monde : la justice, sa place, la sécurité, ne rien manquer…
+
+Glissez pour découvrir ce que la jalousie protège pour chacun des neuf profils de l'Ennéagramme, et quatre étapes pour en parler sans accuser.
+
+Lisez pour vous-même : c'est à chacun de découvrir son profil.
+
+Et vous, qu'est-ce que votre jalousie protège ? Dites-le en commentaire.
+
+→ Article complet : lien en bio
+↻ Enregistrez ce carrousel pour y revenir
+
+#ennéagramme #enneagram #jalousie #couple #relationdecouple #connaissancedesoi #montréal
+
+=== legende-facebook
+Votre jalousie protège quelque chose.
+
+Le psychologue David Buss la compare à un détecteur de fumée : utile, à condition de savoir s'il signale un vrai feu. Selon votre profil de l'Ennéagramme, ce qui déclenche l'alarme n'est pas le même. Voici ce qu'elle protège pour chacun des neuf profils, et quatre étapes pour en parler sans accuser.
+
+Et vous, qu'est-ce que votre jalousie protège ?
+
+Lire l'article complet : {lien}
+
+=== legende-youtube
+Votre jalousie protège quelque chose : la justice, sa place, la sécurité, ne rien manquer… Ce que chaque profil de l'Ennéagramme protège, et quatre étapes pour en parler sans accuser.
+
+L'article complet : {lien}
+
+Qu'est-ce que votre jalousie protège ? Répondez en commentaire.
+
+=== legende-google
+Jalousie dans le couple : et si elle protégeait quelque chose ? Dans cet article, Benjamin Ali Aboudou montre ce qui déclenche la jalousie selon chaque profil de l'Ennéagramme, et propose quatre étapes pour en parler sans accuser. Ateliers et accompagnement pour les couples, à Montréal et en ligne.

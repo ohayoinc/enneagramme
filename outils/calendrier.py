@@ -23,6 +23,8 @@ MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août
         "septembre", "octobre", "novembre", "décembre"]
 MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août",
               "sept.", "oct.", "nov.", "déc."]
+# Onglet Événements de la Page Facebook Ennéagramme (repli tant qu’un atelier n’a pas son lien d’événement)
+FACEBOOK_EVENEMENTS = "https://www.facebook.com/profile.php?id=61596522684586&sk=events"
 CONTACT = "benjamin@ohayo.io"
 FLECHE = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
@@ -65,8 +67,8 @@ def horaire_detail(ev):
 
 
 def fin_ou_defaut(ev):
-    """Fin réelle, ou début + 1 h 30 pour les fichiers d'agenda quand la fin n'est pas précisée."""
-    return dt(ev, "fin") if ev.get("fin") else dt(ev, "debut") + timedelta(minutes=90)
+    """Fin réelle, ou début + 1 h (durée d’un atelier) pour les fichiers d'agenda quand la fin n'est pas précisée."""
+    return dt(ev, "fin") if ev.get("fin") else dt(ev, "debut") + timedelta(minutes=60)
 
 
 def lieu_court(ev):
@@ -170,8 +172,8 @@ def ics(ev):
         *([f"DTSTART:{f(dt(ev, 'debut'))}", f"DTEND:{f(fin_ou_defaut(ev))}"] if ev.get("debut") else
           [f"DTSTART;VALUE=DATE:{ev['date'].replace('-', '')}",
            f"DTEND;VALUE=DATE:{(date.fromisoformat(ev['date']) + timedelta(days=1)).strftime('%Y%m%d')}"]),
-        f"SUMMARY:{esc(ev['titre'])}", f"LOCATION:{esc(lieu_detail(ev))}",
-        f"DESCRIPTION:{esc(' '.join(ev.get('description', [])) + ' ' + SITE + '/evenement-' + ev['slug'] + '.html')}",
+        f"SUMMARY:{esc(ev['titre'])}", f"LOCATION:{esc(ev.get('visio') or lieu_detail(ev))}",
+        f"DESCRIPTION:{esc(' '.join(ev.get('description', [])) + (' Visioconférence : ' + ev['visio'] if ev.get('visio') else '') + ' ' + SITE + '/evenement-' + ev['slug'] + '.html')}",
         f"URL:{SITE}/evenement-{ev['slug']}.html", "END:VEVENT", "END:VCALENDAR", ""])
 
 
@@ -196,12 +198,12 @@ def page_calendrier(evs, head, corps, infolettre, fin, aujourd_hui):
     a_venir = [ev for ev in evs if date.fromisoformat(ev["date"]) >= aujourd_hui]
     passes = sorted([ev for ev in evs if date.fromisoformat(ev["date"]) < aujourd_hui], key=lambda x: x["date"], reverse=True)
     url = f"{SITE}/calendrier.html"
-    desc = "Les prochains ateliers et conférences Ennéagramme de Benjamin Ali Aboudou, à Montréal, Trois-Rivières et en ligne : dates, horaires et lieux."
+    desc = "Toutes les dates des ateliers Ennéagramme de Benjamin Ali Aboudou : en ligne et gratuits chaque mois, à Montréal ou à Trois-Rivières. Dates et inscription."
     ld = {"@context": "https://schema.org", "@type": "ItemList", "name": "Calendrier des ateliers Ennéagramme",
           "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/evenement-{ev['slug']}.html"} for i, ev in enumerate(a_venir)]}
     vide = ('<p class="cal-empty"' + ('' if not a_venir else ' hidden') + '>Aucune date annoncée pour le moment. '
             'Inscrivez-vous à l\'infolettre ci-dessous pour être prévenu des prochains ateliers.</p>')
-    out = tete(head, "Calendrier des ateliers Ennéagramme | Montréal, en ligne", desc, url, ld)
+    out = tete(head, "Calendrier des ateliers Ennéagramme : dates et inscription", desc, url, ld)
     out += menu_actif(corps).rstrip() + ariane(("Accueil", "/"), ("Calendrier", None)) + f'''
 <main class="flex flex-col">
 
@@ -209,8 +211,8 @@ def page_calendrier(evs, head, corps, infolettre, fin, aujourd_hui):
     <div class="page-hero__art" data-style="hero" data-centres="0.7,0.3,14,10;0.78,0.62,14,10;0.86,0.3,14,10;0.94,0.62,14,10" aria-hidden="true"></div>
     <p class="eyebrow">Calendrier</p>
     <div class="cal-hero">
-      <h1 class="h-display" style="font-size:clamp(2.6rem,5.6vw,5rem);text-transform:none">Prochains <em>rendez-vous</em></h1>
-      <p class="lede">Ateliers, conférences et rencontres autour de l'Ennéagramme. Les horaires sont indiqués à l'heure de Montréal.</p>
+      <h1 class="h-display" style="font-size:clamp(2.6rem,5.6vw,5rem);text-transform:none">Prochains <em>rendez-vous</em> Ennéagramme</h1>
+      <p class="lede">Ateliers, conférences et rencontres autour de l'Ennéagramme. Un samedi par mois, un atelier thématique gratuit a lieu en ligne, ouvert à tous, débutants compris. Les horaires sont indiqués à l'heure de Montréal.</p>
     </div>
   </section>
 
@@ -259,11 +261,17 @@ def page_evenement(ev, head, corps, infolettre, fin, aujourd_hui):
     elif passe:
         bouton = '<a class="pill pill--ink" href="calendrier.html">Voir les prochaines dates</a>'
     elif not ev.get("inscription"):
-        # lien d'inscription pas encore créé
-        bouton = '<span class="pill pill--line pill--soon" aria-disabled="true">Inscription à venir</span>'
+        # Sans lien d’inscription : l’événement Facebook (ou l’onglet Événements de la Page en attendant)
+        fb = ev.get("facebook") or FACEBOOK_EVENEMENTS
+        bouton = f'<a class="pill pill--ink" href="{e(fb)}" target="_blank" rel="noopener">S’inscrire {FLECHE}</a>'
     else:
         cible = ' target="_blank" rel="noopener"' if externe else ""
         bouton = f'<a class="pill pill--ink" href="{e(resa)}"{cible}>S’inscrire {FLECHE}</a>'
+    if not passe and not ev.get("complet"):
+        if ev.get("visio"):
+            bouton += f'\n          <a class="pill pill--line" href="{e(ev["visio"])}" target="_blank" rel="noopener">Rejoindre la visio {FLECHE}</a>'
+        if ev.get("facebook") and ev.get("inscription"):
+            bouton += f'\n          <a class="pill pill--line" href="{e(ev["facebook"])}" target="_blank" rel="noopener">Événement Facebook</a>'
     l = ev["lieu"]
     carte = ""
     if not l.get("en_ligne") and (l.get("adresse") or (l.get("nom") and l["nom"] != "Lieu à confirmer")):
@@ -298,7 +306,7 @@ def page_evenement(ev, head, corps, infolettre, fin, aujourd_hui):
       <dl class="ev-infos">
         <div><dt>Date</dt><dd>{e(date_longue(ev))}</dd></div>
         <div><dt>Horaire</dt><dd>{horaire_detail(ev)}</dd></div>
-        <div><dt>Lieu</dt><dd>{e(lieu_detail(ev))}{carte}</dd></div>
+        <div><dt>Lieu</dt><dd>{e(lieu_detail(ev))}{carte}{(' <a class="textlink" style="margin-top:.4rem" href="' + e(ev['visio']) + '" target="_blank" rel="noopener">Lien Google Meet</a>') if ev.get('visio') else ''}</dd></div>
         <div><dt>Tarif</dt><dd>{e(ev.get('prix', ''))}</dd></div>
         <div><dt>Groupe</dt><dd>{e(ev.get('places', ''))}</dd></div>
       </dl>

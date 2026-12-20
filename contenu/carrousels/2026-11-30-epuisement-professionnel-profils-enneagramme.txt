@@ -1,0 +1,130 @@
+article: epuisement-professionnel-profils-enneagramme
+youtube: 1, 3, 4, 14, 15
+# 15 diapositives (Instagram : 20 au plus). Trame : contenu/carrousels/TRAME.md
+
+=== couverture
+surtitre: Collectif · Épuisement professionnel
+titre: On ne s'épuise pas *tous* de la même façon
+texte: Les signaux propres à chaque profil de l'Ennéagramme
+
+=== idee
+surtitre: Le constat
+titre: On tient « jusqu'aux *fêtes* »
+texte: Bilans à boucler, budgets à finaliser, dossiers à fermer. Et c'est souvent après, une fois la pression retombée, que certains s'effondrent.
+
+=== idee
+surtitre: Le repère
+titre: La charge n'explique *pas tout*
+texte: Selon la psychologue Christina Maslach, l'épuisement naît aussi du manque de contrôle, de reconnaissance, de l'isolement ou d'un conflit de valeurs. Chaque profil est plus sensible à certains de ces facteurs.
+
+=== idee
+surtitre: L'image
+titre: Une lampe de poche qui éclaire *toujours le même coin*
+texte: Votre attention éclaire toujours le même endroit : la qualité, les autres, les résultats, les risques. C'est là que vous vous épuisez. Vos propres limites restent dans l'ombre.
+
+=== profil
+numero: 1
+titre: À force de *bien faire*
+citation: Je reprends le travail des autres. Je pars le dernier.
+signal: Une irritabilité croissante, envers les autres puis envers soi.
+aide: Distinguer « suffisamment bien » de « parfait ».
+
+=== profil
+numero: 8
+titre: À force de *protéger*
+citation: Je ne montre pas que je suis fatigué. J'encaisse.
+signal: Peu de sommeil, des repas sautés, un corps poussé à bout. Puis le retrait.
+aide: Déléguer pour de vrai. Demander de l'aide n'est pas une faiblesse.
+
+=== profil
+numero: 9
+titre: À force de *s'effacer*
+citation: Je dis oui à tout pour éviter les tensions. Jamais à ce qui compte pour moi.
+signal: Un engourdissement, des tâches secondaires qui remplissent la journée.
+aide: Nommer ses propres priorités, et oser dire non.
+
+=== profil
+numero: 2
+titre: À force *d'aider*
+citation: Je ne sais pas refuser. Et personne ne remarque tout ce que je fais.
+signal: Un ressentiment silencieux, qui finit par éclater en reproches.
+aide: Reconnaître ses besoins avant la rancœur, et accepter de recevoir.
+
+=== profil
+numero: 3
+titre: À force de *performer*
+citation: J'atteins mes objectifs. Mais à l'intérieur, je ne ressens plus rien.
+signal: La perte de sens, invisible tant que les résultats arrivent.
+aide: Bloquer dans son agenda du temps sans objectif.
+
+=== profil
+numero: 4
+titre: À force de chercher *du sens*
+citation: Personne ici ne comprend vraiment ce que j'apporte.
+signal: Un retrait mélancolique, le sentiment de ne pas être à sa place.
+aide: Une routine stable, un lien concret entre ses tâches et ce qui compte.
+
+=== profil
+numero: 5
+titre: À force de *se dépenser*
+citation: Après une journée de réunions, je n'ai plus rien à donner.
+signal: La caméra coupée, les échanges informels évités.
+aide: Protéger des plages sans interruption, et récupérer après les échanges.
+
+=== profil
+numero: 6
+titre: À force de *prévoir*
+citation: Je refais tous les scénarios dans ma tête. Je dors mal.
+signal: L'insomnie liée au travail.
+aide: Des informations claires, et quelqu'un de confiance à qui parler.
+
+=== profil
+numero: 7
+titre: À force de *tout faire*
+citation: J'ai dit oui à quatre projets ce mois-ci. Je n'en ai terminé aucun.
+signal: L'impatience, la difficulté à aller au bout.
+aide: Choisir ses priorités, et terminer avant de commencer.
+
+=== liste
+surtitre: Dix minutes, un dimanche soir
+titre: Trois questions *avant les fêtes*
+- Qu'est-ce que je surinvestis en ce moment ?
+- Quels sont mes signaux d'alerte, et en ai-je remarqué récemment ?
+- De quoi ai-je réellement besoin pour récupérer, moi ?
+
+=== fin
+titre: Lire l'article *complet*
+texte: Ce que cela change pour une équipe, et les réponses aux questions fréquentes. L'Ennéagramme ne remplace pas un avis médical.
+
+=== legende-instagram
+On ne s'épuise pas tous de la même façon. 🕯️
+
+Chaque profil de l'Ennéagramme surinvestit quelque chose au travail : la qualité, les autres, les résultats, la préparation, les nouveaux projets. Et c'est souvent par là qu'il se vide.
+
+Glissez pour découvrir les premiers signaux de chaque profil, et ce qui aide à récupérer.
+
+Et vous, quel est votre premier signal d'alerte ? Dites-le en commentaire.
+
+→ Article complet : lien en bio
+↻ Enregistrez ce carrousel pour y revenir avant les fêtes
+
+L'Ennéagramme ne remplace pas un avis médical.
+
+#ennéagramme #enneagram #épuisementprofessionnel #santéautravail #connaissancedesoi #leadership #montréal
+
+=== legende-facebook
+On ne s'épuise pas tous de la même façon.
+
+Deux collègues soumis à la même charge ne s'épuiseront ni pour les mêmes raisons, ni de la même façon. Voici les premiers signaux propres à chacun des neuf profils de l'Ennéagramme, et ce qui aide à récupérer.
+
+Et vous, quel est votre premier signal d'alerte ?
+
+Lire l'article complet : {lien}
+
+=== legende-youtube
+On ne s'épuise pas tous de la même façon. Trois questions à se poser avant les fêtes, et les signaux propres à chaque profil de l'Ennéagramme dans l'article complet : {lien}
+
+Quel est votre premier signal d'alerte ? Répondez en commentaire.
+
+=== legende-google
+Épuisement professionnel : on ne s'épuise pas tous de la même façon. Dans ce nouvel article, Benjamin Ali Aboudou présente les premiers signaux propres à chaque profil de l'Ennéagramme, et ce qui aide à récupérer avant les fêtes. Pour les personnes comme pour les équipes.

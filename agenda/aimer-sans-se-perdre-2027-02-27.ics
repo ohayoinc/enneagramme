@@ -4,12 +4,12 @@ PRODID:-//enneagramme.co//Calendrier//FR
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:aimer-sans-se-perdre-2027-02-27@enneagramme.co
-DTSTAMP:20261109T112012Z
+DTSTAMP:20261206T155915Z
 DTSTART:20270227T150000Z
-DTEND:20270227T163000Z
+DTEND:20270227T160000Z
 SUMMARY:Aimer sans se perdre
-LOCATION:En ligne\, par visioconférence
-DESCRIPTION:Trouver la juste place entre l’élan vers l’autre et le respect de soi\, à la lumière de ce que chaque profil donne et attend dans la relation. https://enneagramme.co/evenement-aimer-sans-se-perdre-2027-02-27.html
+LOCATION:https://meet.google.com/fzy-gxkf-vup
+DESCRIPTION:Trouver la juste place entre l’élan vers l’autre et le respect de soi\, à la lumière de ce que chaque profil donne et attend dans la relation. Visioconférence : https://meet.google.com/fzy-gxkf-vup https://enneagramme.co/evenement-aimer-sans-se-perdre-2027-02-27.html
 URL:https://enneagramme.co/evenement-aimer-sans-se-perdre-2027-02-27.html
 END:VEVENT
 END:VCALENDAR

@@ -1,3 +1,6 @@
 # Secrets — ne jamais versionner
 newsletter-config.php
 .env
+/carrousels/
+__pycache__/
+*.pyc

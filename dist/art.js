@@ -131,9 +131,10 @@
 
   function cercles(svg, n, r, ink) {
     var cs = centresCercles(n, r), g = el('g', { fill: 'none', stroke: ink, 'stroke-width': 0.7, 'vector-effect': 'non-scaling-stroke' });
-    /* 0 anneaux réguliers · 1 anneaux qui s'élargissent · 2 un anneau accentué sur k · 3 pointillés */
+    /* 0 anneaux réguliers · 1 anneaux qui s'élargissent · 2 un anneau accentué sur k · 3 anneaux espacés
+       Toujours des traits fins et continus : jamais de pointillés. */
     var mode = Math.floor(r() * 4);
-    if (mode === 3) g.setAttribute('stroke-dasharray', f1(4 + r() * 5) + ' ' + f1(1.5 + r() * 2.5));
+    if (mode === 3) { r(); r(); } /* tirages conservés : les autres compositions restent identiques */
     var gap = (5.5 + r() * 4.5) * (n > 3 ? 0.85 : 1) * (mode === 3 ? 1.25 : 1), every = 3 + Math.floor(r() * 4);
     var count = Math.round((n > 6 ? 16 : n > 3 ? 24 : 32) * (0.75 + r() * 0.5));
     cs.forEach(function (c) {

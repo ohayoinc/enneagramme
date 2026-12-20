@@ -1,7 +1,7 @@
 # Articles du blog : rédaction et publication programmée
 
-Chaque fichier `.txt` de ce dossier est un article. Il est publié automatiquement le matin
-de sa date (heure de Montréal) par la tâche GitHub « Publication programmée des articles »
+Chaque fichier `.txt` de ce dossier est un article. Il est publié automatiquement le jour
+de sa date (heure de Montréal ; la tâche vérifie toutes les deux heures) par la tâche GitHub « Publication programmée des articles »
 (`.github/workflows/publier-articles.yml`), qui lance `outils/publier.py` et pousse sur `main`.
 
 La publication :
