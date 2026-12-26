@@ -1,6 +1,6 @@
 slug: decrocher-travail-fetes-profils-enneagramme
 cat: COLLECTIF
-iso: 2026-12-26
+iso: 2026-12-21
 title: Décrocher pendant les fêtes : ce qui retient chaque profil
 desc: Être en congé ne suffit pas pour décrocher. Ce qui garde chaque profil de l'Ennéagramme accroché au travail pendant les fêtes, et ce qui l'aide à récupérer.
 source: D'après Sabine Sonnentag
