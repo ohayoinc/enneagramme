@@ -87,6 +87,9 @@ function bd(): PDO {
             UNIQUE (stripe_session, produit));
         CREATE TABLE IF NOT EXISTS codes (courriel TEXT PRIMARY KEY, empreinte TEXT NOT NULL, expire INTEGER NOT NULL, essais INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS sessions (empreinte TEXT PRIMARY KEY, client INTEGER NOT NULL REFERENCES clients(id), expire INTEGER NOT NULL, cree INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS avancees (client INTEGER NOT NULL REFERENCES clients(id), cours TEXT NOT NULL, tranches INTEGER NOT NULL DEFAULT 0,
+            position INTEGER NOT NULL DEFAULT 0, termine INTEGER NOT NULL DEFAULT 0, vu INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (client, cours));
+        CREATE TABLE IF NOT EXISTS notes (client INTEGER NOT NULL REFERENCES clients(id), cours TEXT NOT NULL, texte TEXT NOT NULL, PRIMARY KEY (client, cours));
         CREATE TABLE IF NOT EXISTS limites (cle TEXT NOT NULL, quand INTEGER NOT NULL);');
     return $bd;
 }
@@ -126,14 +129,15 @@ function stripe(string $chemin, ?array $params = null): array {
         ['Authorization: Bearer ' . config('stripe_cle')], $params === null ? null : http_build_query($params));
 }
 
-function courriel(string $a, string $sujet, string $html): bool {
+/** $repondreA : adresse du client, pour les messages envoyés à Benjamin. Sans elle, le courriel part signé au client. */
+function courriel(string $a, string $sujet, string $html, string $repondreA = ''): bool {
     $cle = (string) config('brevo_cle');
     $infolettre = dirname(__DIR__, 3) . '/newsletter-config.php';
     if ($cle === '' && is_readable($infolettre)) { $cle = (string) ((require $infolettre)['api_key'] ?? ''); }
     return appel((config('brevo_api') ?: 'https://api.brevo.com') . '/v3/smtp/email',
         ['accept: application/json', 'content-type: application/json', 'api-key: ' . $cle],
-        json_encode(['sender' => config('expediteur'), 'to' => [['email' => $a]], 'subject' => $sujet,
-            'htmlContent' => '<div style="font:16px/1.6 Arial,sans-serif;color:#111;max-width:520px">' . $html . '<p>Benjamin Ali Aboudou<br>enneagramme.co</p></div>'], JSON_UNESCAPED_UNICODE)) !== [];
+        json_encode(($repondreA ? ['replyTo' => ['email' => $repondreA]] : []) + ['sender' => config('expediteur'), 'to' => [['email' => $a]], 'subject' => $sujet,
+            'htmlContent' => '<div style="font:16px/1.6 Arial,sans-serif;color:#111;max-width:520px">' . $html . ($repondreA ? '' : '<p>Benjamin Ali Aboudou<br>enneagramme.co</p>') . '</div>'], JSON_UNESCAPED_UNICODE)) !== [];
 }
 
 /** Lien de lecture signé, valable quelques heures (Bunny « Embed view token authentication »). */
@@ -279,6 +283,30 @@ function cours_du_client(int $client, bool $avecFuturs = false): array {
     return array_values(array_unique($ouverts));
 }
 
+/* ───────── Avancée de l'apprenant ───────── */
+const TRANCHES = 20;       // chaque vidéo est découpée en 20 parts de 5 %
+const VU_EN_ENTIER = 18;   // terminée d'elle-même à 90 %
+
+/** Avancée par cours : part réellement regardée (sauter à la fin ne compte pas), reprise et fin. */
+function avancees(int $client): array {
+    $r = [];
+    foreach (requete('SELECT * FROM avancees WHERE client = ?', [$client]) as $a) { $r[$a['cours']] = $a; }
+    return $r;
+}
+
+function tranches_vues(int $masque): int { return substr_count(decbin($masque), '1'); }
+
+function pourcent(?array $a): int { return !$a ? 0 : ($a['termine'] ? 100 : intdiv(tranches_vues((int) $a['tranches']) * 100, TRANCHES)); }
+
+function barre(int $pourcent, string $nom): void { ?><span class="barre" role="progressbar" aria-label="<?= e($nom) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pourcent ?>"><span style="width:<?= $pourcent ?>%"></span></span><?php }
+
+/** Bloc « écrire à Benjamin », présent sur toutes les pages de l'espace. */
+function bloc_contact(string $cours = ''): void { ?>
+<section class="ecrire"><img src="/images/photos/portrait-benjamin.webp" alt="" width="640" height="800" loading="lazy">
+  <div><h2>Une question ? <em>Écrivez-moi.</em></h2><p>Votre message m'arrive directement, et je vous réponds par courriel.</p></div>
+  <a class="pill pill--ink" href="/cours/contact.php<?= $cours ? '?cours=' . e($cours) : '' ?>">Écrire à Benjamin</a></section>
+<?php }
+
 /* ───────── Connexion ───────── */
 function connecter(int $client): void {
     $jeton = bin2hex(random_bytes(32));
@@ -324,7 +352,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=3">
+<link rel="stylesheet" href="/assets/cours.css?v=4">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>
