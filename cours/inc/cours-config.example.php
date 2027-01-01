@@ -35,7 +35,7 @@ return [
     // Un cours n'est en vente qu'une fois sa vidéo inscrite ci-dessous, un bundle une fois toutes ses vidéos prêtes.
     // La bibliothèque (« pack ») se vend dès la première. Facultatif : 'prix' => ['pack' => 0] retire un produit de la vente.
     // Facultatif : adresse qui reçoit les messages des apprenants (sinon celle de l'expéditeur)
-    'contact'            => '',
+    'contact'            => 'benjamin@enneagramme.co',
 
     // Facultatif : boutons de messagerie, montrés aux apprenants connectés. Vide = pas de bouton.
     // WhatsApp : le numéro avec l'indicatif du pays ; Telegram : le nom d'utilisateur, sans @.
