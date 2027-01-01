@@ -1,0 +1,33 @@
+{
+  "cours": {
+    "quest-ce-que-lenneagramme": {
+      "numero": 1,
+      "serie": "Les fondations",
+      "titre": "Qu'est-ce que l'Ennéagramme ?",
+      "titre_accent": "l'Ennéagramme ?",
+      "image": "/images/cours/quest-ce-que-lenneagramme.jpg",
+      "accroche": "Pourquoi est-ce que nous refaisons toujours la même chose ? La même dispute, la même fatigue, le même oui quand nous pensions non. Ce cours commence par ce qui nous pousse à agir.",
+      "resume": "Un même geste, plusieurs raisons : une première rencontre avec les neuf profils.",
+      "a_retenir": "L'Ennéagramme regarde le pourquoi, pas le geste. La question à garder avec soi : « Si je ne le faisais pas, qu'est-ce que j'aurais peur qu'il arrive ? »",
+      "extrait_youtube": "",
+      "idees": [
+        ["Un même geste, plusieurs raisons", "Trois personnes arriveraient dix minutes en avance au même rendez-vous, pour trois raisons différentes."],
+        ["Qu'est-ce qu'un profil ?", "Ce que c'est, et ce que ce n'est pas."],
+        ["Les neuf profils", "Une première rencontre, en une phrase chacun."],
+        ["Une solution qui devient une prison", "Ce qui nous protégeait enfant finit par décider à notre place."],
+        ["À quoi ça sert", "Se voir, comprendre l'autre, grandir."],
+        ["Exercice : une scène au ralenti", "Observer, sans chercher son profil."]
+      ],
+      "lectures": "Don Richard Riso et Russ Hudson, Helen Palmer, Claudio Naranjo, Beatrice Chestnut."
+    },
+    "ce-que-lenneagramme-nest-pas": { "numero": 2, "titre": "Ce que l'Ennéagramme n'est pas" },
+    "dou-vient-lenneagramme": { "numero": 3, "titre": "D'où vient l'Ennéagramme ?" },
+    "le-symbole": { "numero": 4, "titre": "Le symbole, le cercle, le triangle et l'hexade" },
+    "pourquoi-le-pourquoi": { "numero": 5, "titre": "Pourquoi le « pourquoi » compte plus que le « quoi »" },
+    "utiliser-lenneagramme-avec-ethique": { "numero": 6, "titre": "Utiliser l'Ennéagramme avec éthique" }
+  },
+  "produits": {
+    "quest-ce-que-lenneagramme": { "titre": "Cours complet : Qu'est-ce que l'Ennéagramme ?", "cours": ["quest-ce-que-lenneagramme"] },
+    "pack": { "titre": "La bibliothèque Ennéagramme", "cours": "tous" }
+  }
+}

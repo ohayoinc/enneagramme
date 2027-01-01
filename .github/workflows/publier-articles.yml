@@ -1,11 +1,12 @@
 name: Publication programmée des articles
 
-# Chaque matin vers 5 h 15 (heure de Montréal), publie les articles de
-# contenu/articles/ dont la date est arrivée (outils/publier.py), puis pousse
-# le résultat sur main, donc sur le site en ligne.
+# Publie les articles de contenu/articles/ dont la date est arrivée
+# (outils/publier.py), puis pousse le résultat sur main, donc sur le site en ligne.
+# GitHub retarde souvent les tâches programmées de plusieurs heures : on vérifie
+# donc toutes les deux heures. Quand il n'y a rien à publier, rien ne change.
 on:
   schedule:
-    - cron: "17 10 * * *"
+    - cron: "17 */2 * * *"
   workflow_dispatch:
 
 permissions:
