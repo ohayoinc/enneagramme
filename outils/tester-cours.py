@@ -161,7 +161,7 @@ def parcours(d):
     verifie("menu des duos : seul le duo prêt se choisit", 'value="duo-2-7">' in page and 'value="duo-2-8" disabled' in page and ajoute(q, "duo-2-8")[0] == 404 and ajoute(q, "duo-7-2")[0] == 404)
     s = achete(q, "duo@exemple.test", "duo-2-7"); q.va("/cours/merci.php?session_id=" + s["id"])
     espace = q.va("/cours/espace.php")[2]
-    verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and espace.count('class="feat"') == 17)
+    verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and len(set(re.findall(r"lecture\.php\?cours=([\w-]+)", espace))) == 17)
     config(d, prix={}, videos=tous); q = Navigateur()
     attendus = {"pack": 7499, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
         "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
