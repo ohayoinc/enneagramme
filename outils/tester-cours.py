@@ -101,6 +101,20 @@ def parcours(d):
     page = a.va("/cours/lecture.php?cours=" + COURS)[2]
     m = re.search(r"/embed/42/video-1\?token=([0-9a-f]{64})&amp;expires=(\d+)", page)
     verifie("lien vidéo signé", m and m[1] == hashlib.sha256(f"clevideo-1{m[2]}".encode()).hexdigest() and int(m[2]) > time.time())
+    vu = lambda nav=a, **k: nav.va("/cours/avancee.php", {"cours": COURS, "js": "1", **k})
+    verifie("avancée fermée sans connexion ni achat", vu(visiteur, action="vu", tranches=1)[0] == 401 and vu(action="vu", tranches=1, cours="le-symbole")[0] == 403)
+    verifie("part regardée cumulée", json.loads(vu(action="vu", tranches=0b11, position=30)[2])["pourcent"] == 10 and json.loads(vu(action="vu", tranches=0b110, position=95)[2])["pourcent"] == 15)
+    verifie("avancée affichée, reprise au bon endroit", "15 % vu" in a.va("/cours/espace.php")[2] and "Reprendre" in a.va("/cours/espace.php")[2] and 'data-position="95"' in a.va("/cours/lecture.php?cours=" + COURS)[2])
+    verifie("valeurs fantaisistes bornées", json.loads(vu(action="vu", tranches=1 << 40, position=-5)[2])["pourcent"] == 15)
+    verifie("terminé à 90 %", json.loads(vu(action="vu", tranches=2**18 - 1)[2]) == {"pourcent": 100, "termine": True} and "1 cours terminé sur 1" in a.va("/cours/espace.php")[2])
+    verifie("reste terminé quand la lecture continue", json.loads(vu(action="vu", tranches=2**18 - 1)[2])["termine"])
+    verifie("à revoir, et cela reste", not json.loads(vu(action="termine", valeur=0)[2])["termine"] and not json.loads(vu(action="vu", tranches=2**19 - 1)[2])["termine"])
+    vu(action="note", texte="Mes <b>mots</b>"); lecture = a.va("/cours/lecture.php?cours=" + COURS)[2]
+    verifie("exercice et notes", "Une scène au ralenti" in lecture and "Mes &lt;b&gt;mots&lt;/b&gt;</textarea>" in lecture)
+    n = len(courriels); a.va("/cours/contact.php", {"message": "Bonjour <i>", "cours": COURS}); m = courriels[-1]
+    verifie("message à Benjamin, réponse vers l'apprenant", len(courriels) == n + 1 and m["replyTo"]["email"] == "anne@exemple.test" and m["to"][0]["email"] == "t@exemple.test" and "&lt;i&gt;" in m["htmlContent"])
+    verifie("message vide ou sans connexion refusé", "Écrivez votre message" in a.va("/cours/contact.php", {"message": " "})[2] and visiteur.va("/cours/contact.php")[1].endswith("connexion.php") and len(courriels) == n + 1)
+    courriels.pop()
     verifie("cours non acheté refusé", a.va("/cours/lecture.php?cours=le-symbole")[1].endswith("espace.php"))
 
     b = Navigateur(); connexion = lambda **k: b.va("/cours/connexion.php", {"courriel": "anne@exemple.test", **k})

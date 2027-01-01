@@ -12,7 +12,9 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
 | `merci.php` | retour de Stripe, connecte l'acheteur |
 | `webhook.php` | Stripe confirme un achat ou un remboursement |
 | `connexion.php` | connexion par code envoyé par courriel (Brevo) |
-| `espace.php`, `lecture.php` | cours du client, lecteur Bunny |
+| `espace.php`, `lecture.php` | cours du client, lecteur Bunny, avancée, exercice et notes |
+| `avancee.php` | enregistre la part regardée, les cours terminés et les notes |
+| `contact.php` | message d'un apprenant, envoyé par Brevo avec son adresse en réponse |
 
 - Cours, bundles et prix (en cents, hors taxes) : `donnees/cours.json`. Chaque cours se vend seul, sous son identifiant.
   Un bundle de `produits` prend `"cours": "tous"` (cours futurs inclus), une liste, des `series` ou un `univers`.

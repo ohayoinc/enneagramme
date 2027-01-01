@@ -34,6 +34,9 @@ return [
     // Les prix sont dans donnees/cours.json, en CENTS de dollar canadien, hors taxes (99 = 0,99 $).
     // Un cours n'est en vente qu'une fois sa vidéo inscrite ci-dessous, un bundle une fois toutes ses vidéos prêtes.
     // La bibliothèque (« pack ») se vend dès la première. Facultatif : 'prix' => ['pack' => 0] retire un produit de la vente.
+    // Facultatif : adresse qui reçoit les messages des apprenants (sinon celle de l'expéditeur)
+    'contact'            => '',
+
     // Identifiant Bunny de chaque vidéo. Absent = « À venir ».
     'videos'             => ['quest-ce-que-lenneagramme' => ''],
 ];
