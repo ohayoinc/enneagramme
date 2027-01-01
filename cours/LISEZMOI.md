@@ -5,15 +5,23 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
 
 | Page | Rôle |
 |---|---|
-| `index.php?cours=…` | page de vente d'un cours |
-| `acheter.php` | ouvre la page de paiement Stripe |
+| `index.php` | tous les cours et les bundles |
+| `index.php?cours=…` | page de vente d'un cours (adresse à mettre sous les vidéos YouTube) |
+| `panier.php` | panier, conditions de vente |
+| `acheter.php` | ouvre la page de paiement Stripe pour le panier |
 | `merci.php` | retour de Stripe, connecte l'acheteur |
 | `webhook.php` | Stripe confirme un achat ou un remboursement |
 | `connexion.php` | connexion par code envoyé par courriel (Brevo) |
 | `espace.php`, `lecture.php` | cours du client, lecteur Bunny |
 
-- Textes et liste des cours : `donnees/cours.json`. Un produit dont `cours` vaut `"tous"` inclut les cours ajoutés plus tard.
-- Prix, clés et identifiants des vidéos : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.
+- Cours, bundles et prix (en cents, hors taxes) : `donnees/cours.json`. Chaque cours se vend seul, sous son identifiant.
+  Un bundle de `produits` prend `"cours": "tous"` (cours futurs inclus), une liste, des `series` ou un `univers`.
+  `familles` décrit « Tout sur le profil N » et « Notre duo », calculés d'après les `profils` de chaque cours.
+- Un bundle ne se vend que lorsque toutes ses vidéos sont prêtes, sauf la bibliothèque.
+- Dates annoncées : `"parutions": { "Les fondations": "2027-01" }` dans `cours.json`, par série et par mois. Un bundle affiche
+  le mois de sa dernière vidéo manquante. Sans date, ou si elle est passée, la page dit seulement « À venir ».
+- Le panier retire de lui-même ce qui est déjà acheté ou compris dans un autre article.
+- Clés et identifiants des vidéos : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.
   Modèle : `inc/cours-config.example.php`. Jamais dans le dépôt, qui est public.
 - Clients et achats : `cours-donnees/cours.sqlite`, hors de `public_html`. À inclure dans les sauvegardes.
 - Tests : `python3 outils/tester-cours.py` (faux Stripe et Brevo, sans réseau).

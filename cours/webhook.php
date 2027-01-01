@@ -20,8 +20,8 @@ $objet = $evt['data']['object'] ?? [];
 switch ($evt['type'] ?? '') {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded':
-        // Le compte Stripe peut servir à d'autres ventes : celles sans « produit » sont ignorées.
-        if (isset($objet['metadata']['produit'])) { enregistrer_achat($objet); }
+        // Le compte Stripe peut servir à d'autres ventes : les autres sont ignorées.
+        if (produits_payes($objet)) { enregistrer_achat($objet); }
         break;
     case 'charge.refunded':
         // Remboursement complet : l'accès se ferme. Partiel : il reste ouvert.

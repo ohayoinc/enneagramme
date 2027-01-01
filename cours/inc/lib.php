@@ -9,7 +9,8 @@ const ESSAIS_CODE   = 5;
 const APPAREILS_MAX = 5;            // connexions simultanées par client
 const DUREE_VIDEO   = 6 * 3600;     // lien de lecture valable 6 heures
 
-function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+/** Échappe un texte, avec une espace insécable devant « ? », « ! », « : » et « » ». */
+function e(?string $s): string { return preg_replace('/ (?=[?!:»])|(?<=«) /u', "\u{a0}", htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8')) ?? ''; }
 
 function config(?string $cle = null) {
     static $c = null;
@@ -82,7 +83,8 @@ function bd(): PDO {
     $bd->exec('
         CREATE TABLE IF NOT EXISTS clients (id INTEGER PRIMARY KEY, courriel TEXT NOT NULL UNIQUE, cree INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS achats (id INTEGER PRIMARY KEY, client INTEGER NOT NULL REFERENCES clients(id), produit TEXT NOT NULL,
-            stripe_session TEXT NOT NULL UNIQUE, stripe_paiement TEXT, montant INTEGER, conditions TEXT, actif INTEGER NOT NULL DEFAULT 1, cree INTEGER NOT NULL);
+            stripe_session TEXT NOT NULL, stripe_paiement TEXT, montant INTEGER, conditions TEXT, actif INTEGER NOT NULL DEFAULT 1, cree INTEGER NOT NULL,
+            UNIQUE (stripe_session, produit));
         CREATE TABLE IF NOT EXISTS codes (courriel TEXT PRIMARY KEY, empreinte TEXT NOT NULL, expire INTEGER NOT NULL, essais INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS sessions (empreinte TEXT PRIMARY KEY, client INTEGER NOT NULL REFERENCES clients(id), expire INTEGER NOT NULL, cree INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS limites (cle TEXT NOT NULL, quand INTEGER NOT NULL);');
@@ -142,33 +144,137 @@ function lien_video(string $video): string {
 }
 
 /* ───────── Achats et droits ───────── */
-function prix(string $produit): int { return isset(catalogue()['produits'][$produit]) ? (int) (config('prix')[$produit] ?? 0) : 0; }
+/** Un produit est un cours seul (même identifiant que le cours), un bundle de « produits » dans cours.json,
+ *  ou un membre d'une famille : profil-1 à profil-9, duo-1-1 à duo-9-9. */
+function produit(string $id): ?array {
+    $cat = catalogue();
+    if (isset($cat['produits'][$id])) { return $cat['produits'][$id]; }
+    if ($c = $cat['cours'][$id] ?? null) { return ['titre' => $c['titre'], 'resume' => 'Cours ' . $c['numero'], 'cours' => [$id], 'prix' => $cat['prix_cours']]; }
+    if (preg_match('/^profil-([1-9])$/D', $id, $m)) {
+        $f = $cat['familles']['profil'];
+        return ['titre' => str_replace('{}', $m[1], $f['titre']), 'profil' => (int) $m[1]] + $f;
+    }
+    if (preg_match('/^duo-([1-9])-([1-9])$/D', $id, $m) && $m[1] <= $m[2]) {
+        $f = $cat['familles']['duo'];
+        return ['titre' => vsprintf(str_replace('{}', '%s', $f['titre']), [$m[1], $m[2]]), 'duo' => [(int) $m[1], (int) $m[2]],
+            'prix' => $m[1] === $m[2] ? $f['prix_meme_profil'] : $f['prix']] + $f;
+    }
+    return null;
+}
+
+/** Cours ouverts par un produit. « tous » comprend aussi les cours ajoutés plus tard. */
+function cours_du_produit(string $id): array {
+    static $memo = [];
+    if (isset($memo[$id])) { return $memo[$id]; }
+    $p = produit($id) ?? [];
+    $profils = fn($c) => $c['profils'] ?? [];
+    $choix = match (true) {
+        is_array($p['cours'] ?? null) => null,
+        ($p['cours'] ?? '') === 'tous' => fn($c) => true,
+        isset($p['series']) => fn($c) => in_array($c['serie'], $p['series'], true),
+        isset($p['univers']) => fn($c) => $c['univers'] === $p['univers'],
+        isset($p['profil']) => fn($c) => $profils($c) === [$p['profil']],
+        // Les cours communs du couple, ceux des deux profils, et leur duo
+        isset($p['duo']) => fn($c) => $c['univers'] === 'Couple' && ($profils($c) === [] || $profils($c) === $p['duo']
+            || count($profils($c)) === 1 && in_array($profils($c)[0], $p['duo'], true)),
+        default => fn($c) => false,
+    };
+    return $memo[$id] = $choix ? array_keys(array_filter(catalogue()['cours'], $choix)) : $p['cours'];
+}
+
+function est_pret(string $cours): bool { return !empty(config('videos')[$cours]); }
+
+/** « À venir », avec le mois si une date est inscrite pour toutes les vidéos manquantes et n'est pas passée.
+ *  Dates dans cours.json : « parutions » par série, ou « parution » sur un cours, au format 2027-02. */
+function a_venir(string $id): string {
+    $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $fin = '';
+    foreach (cours_du_produit($id) as $cours) {
+        if (est_pret($cours)) { continue; }
+        $c = catalogue()['cours'][$cours];
+        $date = $c['parution'] ?? catalogue()['parutions'][$c['serie']] ?? '';
+        if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/D', $date) || $date < date('Y-m')) { return 'À venir'; }
+        $fin = max($fin, $date);
+    }
+    return $fin === '' ? 'À venir' : 'À venir en ' . $mois[(int) substr($fin, 5) - 1] . ' ' . substr($fin, 0, 4);
+}
+
+/** Prix en cents écrit dans cours.json ; la configuration peut le remplacer. */
+function tarif(string $id): int { return (int) (config('prix')[$id] ?? produit($id)['prix'] ?? 0); }
+
+/** Prix en cents, ou 0 si le produit n'est pas en vente. Un bundle attend que toutes ses vidéos soient prêtes ;
+ *  seule la bibliothèque (« tous ») se vend avant d'être complète. */
+function prix(string $id): int {
+    $p = produit($id);
+    if (!$p) { return 0; }
+    $cours = cours_du_produit($id);
+    $prets = count(array_filter($cours, 'est_pret'));
+    if ($prets === 0 || ($p['cours'] ?? null) !== 'tous' && $prets < count($cours)) { return 0; }
+    return tarif($id);
+}
+
+/* ───────── Panier (identifiants des produits dans un témoin, aucune donnée personnelle) ───────── */
+const PANIER_MAX = 40;   // Stripe accepte 50 informations par paiement
+
+/** Retire ce qui n'est pas en vente, déjà acheté, ou déjà compris dans un autre article du panier. */
+function panier_utile(array $ids, array $possedes): array {
+    $ids = array_values(array_unique(array_filter($ids, fn($id) => is_string($id) && prix($id) > 0)));
+    // La bibliothèque contient aussi les cours à venir : « * » la distingue d'un bundle qui aurait les mêmes cours aujourd'hui.
+    $contenu = fn(string $id) => array_merge(cours_du_produit($id), (produit($id)['cours'] ?? null) === 'tous' ? ['*'] : []);
+    usort($ids, fn($a, $b) => count($contenu($b)) <=> count($contenu($a)));
+    $garde = []; $couverts = $possedes;
+    foreach ($ids as $id) {
+        if (array_diff($contenu($id), $couverts)) { $garde[] = $id; $couverts = array_merge($couverts, $contenu($id)); }
+    }
+    return array_slice($garde, 0, PANIER_MAX);
+}
+
+function panier(): array {
+    $client = client_connecte();
+    return panier_utile(explode(',', $GLOBALS['panier_du_moment'] ?? cookie('cours_panier')), $client ? cours_du_client((int) $client['id'], true) : []);
+}
+
+function garder_panier(array $ids): void {
+    $GLOBALS['panier_du_moment'] = implode(',', $ids);
+    poser_cookie('cours_panier', $GLOBALS['panier_du_moment'], $ids ? 30 * 86400 : 0);
+}
 
 function prix_affiche(int $cents): string { return str_replace(',00', '', number_format($cents / 100, 2, ',', ' ')) . "\u{a0}$"; }
 
 /** Ouvre l'accès pour une session Stripe payée. Peut être rappelée sans risque. Renvoie l'id du client, ou null. */
 function enregistrer_achat(array $s): ?int {
-    $produit = $s['metadata']['produit'] ?? '';
+    $produits = produits_payes($s);
     $adresse = mb_strtolower(trim((string) ($s['customer_details']['email'] ?? '')));
-    if (($s['payment_status'] ?? '') !== 'paid' || !isset(catalogue()['produits'][$produit]) || !filter_var($adresse, FILTER_VALIDATE_EMAIL)) { return null; }
+    if (($s['payment_status'] ?? '') !== 'paid' || !$produits || !filter_var($adresse, FILTER_VALIDATE_EMAIL)) { return null; }
     requete('INSERT OR IGNORE INTO clients (courriel, cree) VALUES (?, ?)', [$adresse, time()]);
     $client = (int) requete('SELECT id FROM clients WHERE courriel = ?', [$adresse])->fetchColumn();
-    $nouveau = requete('INSERT OR IGNORE INTO achats (client, produit, stripe_session, stripe_paiement, montant, conditions, cree) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    $nouveaux = [];
+    foreach ($produits as $produit) {
+        // « montant » est le total du paiement, répété sur chacun de ses articles.
+        $ajoute = requete('INSERT OR IGNORE INTO achats (client, produit, stripe_session, stripe_paiement, montant, conditions, cree) VALUES (?, ?, ?, ?, ?, ?, ?)',
         [$client, $produit, $s['id'], $s['payment_intent'] ?? null, $s['amount_total'] ?? null, $s['metadata']['conditions'] ?? null, time()])->rowCount() > 0;
-    if ($nouveau) {
-        courriel($adresse, 'Votre cours est prêt', '<p>Bonjour,</p><p>Merci pour votre achat : <b>' . e(catalogue()['produits'][$produit]['titre'])
-            . '</b>.</p><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
+        if ($ajoute) { $nouveaux[] = '<li>' . e(produit($produit)['titre']) . '</li>'; }
+    }
+    if ($nouveaux) {
+        courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
+            . '</ul><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
             . e(config('url')) . '/cours/connexion.php">Retrouver mes cours</a></p>');
     }
     return $client;
 }
 
-/** Cours ouverts à ce client. Un produit « tous » inclut aussi les cours ajoutés plus tard. */
-function cours_du_client(int $client): array {
+/** Articles d'un paiement, notés p1, p2… dans ses informations. */
+function produits_payes(array $s): array {
+    $m = array_filter((array) ($s['metadata'] ?? []), fn($cle) => (bool) preg_match('/^p\d+$/', (string) $cle), ARRAY_FILTER_USE_KEY);
+    return array_values(array_filter($m, fn($id) => is_string($id) && produit($id) !== null));
+}
+
+/** Cours ouverts à ce client. Un produit « tous » inclut aussi les cours ajoutés plus tard (« * » sur demande). */
+function cours_du_client(int $client, bool $avecFuturs = false): array {
     $ouverts = [];
     foreach (requete('SELECT DISTINCT produit FROM achats WHERE client = ? AND actif = 1', [$client]) as $a) {
-        $inclus = catalogue()['produits'][$a['produit']]['cours'] ?? [];
-        $ouverts = array_merge($ouverts, $inclus === 'tous' ? array_keys(catalogue()['cours']) : $inclus);
+        $ouverts = array_merge($ouverts, cours_du_produit($a['produit']));
+        if ($avecFuturs && (produit($a['produit'])['cours'] ?? null) === 'tous') { $ouverts[] = '*'; }
     }
     return array_values(array_unique($ouverts));
 }
@@ -202,6 +308,7 @@ function titre_cours(array $c): string {
 }
 
 function page(string $titre, callable $contenu, bool $publique = false, string $description = ''): void {
+    $nbPanier = count(panier());
     $lienEspace = client_connecte() ? '/cours/espace.php' : '/cours/connexion.php';
     header('Content-Type: text/html; charset=utf-8');
     ?><!DOCTYPE html>
@@ -217,7 +324,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=1">
+<link rel="stylesheet" href="/assets/cours.css?v=2">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>
