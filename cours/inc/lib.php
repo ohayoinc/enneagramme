@@ -137,7 +137,7 @@ function courriel(string $a, string $sujet, string $html): bool {
 /** Lien de lecture signé, valable quelques heures (Bunny « Embed view token authentication »). */
 function lien_video(string $video): string {
     $fin = time() + DUREE_VIDEO;
-    return (config('bunny_api') ?: 'https://iframe.mediadelivery.net') . '/embed/' . rawurlencode((string) config('bunny_bibliotheque')) . '/' . rawurlencode($video)
+    return (config('bunny_api') ?: 'https://player.mediadelivery.net') . '/embed/' . rawurlencode((string) config('bunny_bibliotheque')) . '/' . rawurlencode($video)
         . '?token=' . hash('sha256', config('bunny_cle_jeton') . $video . $fin) . '&expires=' . $fin . '&autoplay=false&preload=false';
 }
 

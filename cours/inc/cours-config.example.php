@@ -22,7 +22,8 @@ return [
     // true seulement après avoir configuré Stripe Tax
     'stripe_taxes'       => false,
 
-    // Bunny > Stream > la bibliothèque > API et Security
+    // Bunny > Stream > la bibliothèque : son numéro (Library ID), puis Security > « Token authentication key »
+    // (le champ s'appelle « API key », mais ce n'est pas la clé API de la bibliothèque)
     'bunny_bibliotheque' => '',
     'bunny_cle_jeton'    => '',
 
