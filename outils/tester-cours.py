@@ -49,7 +49,7 @@ def verifie(nom, cond):
 
 def config(dossier, **plus):
     c = {"url": SITE, "apercu": "", "donnees": dossier + "/donnees", "stripe_cle": "sk_test", "stripe_webhook": SECRET, "stripe_api": FAUX, "brevo_api": FAUX,
-         "brevo_cle": "x", "expediteur": {"name": "T", "email": "t@exemple.test"}, "bunny_bibliotheque": "42", "bunny_cle_jeton": "cle",
+         "brevo_cle": "x", "whatsapp": "+1 555 0100", "expediteur": {"name": "T", "email": "t@exemple.test"}, "bunny_bibliotheque": "42", "bunny_cle_jeton": "cle",
          "prix": {"pack": 0}, "videos": {COURS: "video-1"}} | plus
     with open(dossier + "/config.php", "w") as f: f.write("<?php return json_decode(<<<'J'\n" + json.dumps(c) + "\nJ, true);")
 
@@ -115,6 +115,9 @@ def parcours(d):
     verifie("message à Benjamin, réponse vers l'apprenant", len(courriels) == n + 1 and m["replyTo"]["email"] == "anne@exemple.test" and m["to"][0]["email"] == "t@exemple.test" and "&lt;i&gt;" in m["htmlContent"])
     verifie("message vide ou sans connexion refusé", "Écrivez votre message" in a.va("/cours/contact.php", {"message": " "})[2] and visiteur.va("/cours/contact.php")[1].endswith("connexion.php") and len(courriels) == n + 1)
     courriels.pop()
+    contact = a.va("/cours/contact.php?cours=" + COURS)[2]
+    verifie("messageries : seulement celles renseignées", "https://wa.me/15550100?text=Bonjour%20Benjamin" in contact and "l%27Enn%C3%A9agramme" in contact and "t.me" not in contact)
+    verifie("numéro jamais montré au public", "wa.me" not in visiteur.va("/cours/?cours=" + COURS)[2] + visiteur.va("/cours/contact.php")[2])
     verifie("cours non acheté refusé", a.va("/cours/lecture.php?cours=le-symbole")[1].endswith("espace.php"))
 
     b = Navigateur(); connexion = lambda **k: b.va("/cours/connexion.php", {"courriel": "anne@exemple.test", **k})
