@@ -76,7 +76,7 @@ page('Les cours en ligne', function () use ($univers, $bouton, $lot, $famille, $
   <?php else: ?><ul class="grid">
   <?php foreach ($cours as $id => $c): $n = (int) $c['numero']; ?>
     <li class="carte"><?php if (!empty($c['image'])): ?><div class="art"><img src="<?= e($c['image']) ?>" alt="" loading="lazy" width="1280" height="720"></div>
-      <?php else: ?><div class="art" data-style="<?= $n % 2 ? 'cercles' : 'champ' ?>" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div><?php endif ?>
+      <?php else: ?><div class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div><?php endif ?>
       <h4><?php if (!empty($c['idees'])): ?><a href="/cours/?cours=<?= e($id) ?>"><?= e($c['titre']) ?></a><?php else: ?><?= e($c['titre']) ?><?php endif ?></h4>
       <div class="bas"><?php if (prix($id)): ?><b><?= e(prix_affiche(prix($id))) ?></b><?php endif; $bouton($id, $c['titre']) ?></div></li>
   <?php endforeach ?></ul><?php endif ?></details>
