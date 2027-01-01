@@ -31,8 +31,9 @@ return [
     'brevo_cle'          => '',
     'expediteur'         => ['name' => 'Benjamin Ali Aboudou', 'email' => 'benjamin@enneagramme.co'],
 
-    // Prix en CENTS de dollar canadien, hors taxes (99 = 0,99 $). Absent ou 0 = pas en vente.
-    'prix'               => ['quest-ce-que-lenneagramme' => 99, 'pack' => 0],
-    // Identifiant Bunny de chaque vidéo. Absent = « Bientôt disponible ».
+    // Les prix sont dans donnees/cours.json, en CENTS de dollar canadien, hors taxes (99 = 0,99 $).
+    // Un cours n'est en vente qu'une fois sa vidéo inscrite ci-dessous, un bundle une fois toutes ses vidéos prêtes.
+    // La bibliothèque (« pack ») se vend dès la première. Facultatif : 'prix' => ['pack' => 0] retire un produit de la vente.
+    // Identifiant Bunny de chaque vidéo. Absent = « À venir ».
     'videos'             => ['quest-ce-que-lenneagramme' => ''],
 ];

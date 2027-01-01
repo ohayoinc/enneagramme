@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Teste le parcours d'achat de /cours/ avec de faux Stripe et Brevo, sans réseau ni vraie clé.
 Usage : python3 outils/tester-cours.py   (il faut PHP avec pdo_sqlite)"""
-import hashlib, hmac, http.cookiejar, json, os, re, subprocess, tempfile, threading, time
+import hashlib, hmac, http.cookiejar, json, os, re, shutil, subprocess, tempfile, threading, time
 import urllib.error, urllib.parse as up, urllib.request as ur
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -21,8 +21,8 @@ class Faux(BaseHTTPRequestHandler):
         if "smtp" in self.path: courriels.append(json.loads(corps)); return self.rep({"messageId": "1"}, 201)
         p = dict(up.parse_qsl(corps)); i = f"cs_test_{len(sessions) + 1:06d}"
         sessions[i] = {"id": i, "url": f"{FAUX}/payer/{i}", "payment_status": "unpaid", "payment_intent": "pi_" + i, "params": p,
-            "amount_total": int(p["line_items[0][price_data][unit_amount]"]), "client_reference_id": p["client_reference_id"],
-            "metadata": {"produit": p["metadata[produit]"], "conditions": p["metadata[conditions]"]}, "customer_details": {"email": None}}
+            "amount_total": sum(int(v) for k, v in p.items() if k.endswith("[unit_amount]")), "client_reference_id": p["client_reference_id"],
+            "metadata": {k[9:-1]: v for k, v in p.items() if k.startswith("metadata[")}, "customer_details": {"email": None}}
         self.rep(sessions[i])
 
 class SansRedirection(ur.HTTPRedirectHandler):
@@ -50,22 +50,42 @@ def verifie(nom, cond):
 def config(dossier, **plus):
     c = {"url": SITE, "apercu": "", "donnees": dossier + "/donnees", "stripe_cle": "sk_test", "stripe_webhook": SECRET, "stripe_api": FAUX, "brevo_api": FAUX,
          "brevo_cle": "x", "expediteur": {"name": "T", "email": "t@exemple.test"}, "bunny_bibliotheque": "42", "bunny_cle_jeton": "cle",
-         "prix": {COURS: 99}, "videos": {COURS: "video-1"}} | plus
+         "prix": {"pack": 0}, "videos": {COURS: "video-1"}} | plus
     with open(dossier + "/config.php", "w") as f: f.write("<?php return json_decode(<<<'J'\n" + json.dumps(c) + "\nJ, true);")
 
-def achete(nav, adresse, produit=COURS):
-    _, lien, _ = nav.va("/cours/acheter.php", {"produit": produit, "cours": COURS, "conditions": "1"})
+def ajoute(nav, produit=COURS, action="ajouter", **k): return nav.va("/cours/panier.php", {"action": action, "produit": produit}, **k)
+
+def achete(nav, adresse, *produits):
+    for p in produits or (COURS,): ajoute(nav, p)
+    _, lien, _ = nav.va("/cours/acheter.php", {"conditions": "1"})
     s = sessions[lien.rsplit("/", 1)[-1]]; s["payment_status"] = "paid"; s["customer_details"]["email"] = adresse
     return s
 
+def dates():
+    """Textes « à venir » avec des dates d'essai, sans toucher à cours.json."""
+    code = """const COURS = true; require $argv[1] . '/cours/inc/lib.php'; $c = json_decode(file_get_contents($argv[1] . '/donnees/cours.json'), true);
+        $a = date('Y') + 1; $c['parutions'] = ['Les fondations' => "$a-02", "La carte d'ensemble" => "$a-03", 'Les neuf profils' => "$a-08", 'Les duos' => '2020-01'];
+        $d = sys_get_temp_dir() . '/cours-dates-' . getmypid(); mkdir("$d/cours/inc", 0700, true); mkdir("$d/donnees"); copy($argv[1] . '/cours/inc/lib.php', "$d/cours/inc/lib.php");
+        file_put_contents("$d/donnees/cours.json", json_encode($c)); echo $d;"""
+    d = subprocess.run(["php", "-r", code, RACINE], capture_output=True, text=True, check=True).stdout
+    voir = "const COURS = true; require $argv[1] . '/cours/inc/lib.php'; echo json_encode(array_map('a_venir', ['le-symbole', 'essentiel', 'le-duo-1-1', 'univers-soi']), JSON_UNESCAPED_UNICODE);"
+    try: r = json.loads(subprocess.run(["php", "-r", voir, d], capture_output=True, text=True, check=True).stdout)
+    finally: shutil.rmtree(d)
+    an = time.localtime().tm_year + 1
+    verifie("dates annoncées : mois du cours, dernier mois du bundle, rien si passé ou absent",
+        r == [f"À venir en février {an}", f"À venir en août {an}", "À venir", "À venir"])
+
 def parcours(d):
     visiteur = Navigateur()
-    verifie("page de vente avec son prix", "0,99\u00a0$" in visiteur.va("/cours/")[2])
+    liste = visiteur.va("/cours/")[2]
+    verifie("page de tous les cours", liste.count('class="carte"') == 6 and len(re.findall(r"<li[ >]", liste)) == 272 and liste.count("Ajouter au panier</button>") == 1)
+    verifie("page de vente avec son prix", "0,99\u00a0$" in visiteur.va("/cours/?cours=" + COURS)[2])
     verifie("espace fermé sans connexion", visiteur.va("/cours/espace.php")[1].endswith("connexion.php"))
     verifie("vidéo fermée sans connexion", visiteur.va("/cours/lecture.php?cours=" + COURS)[1].endswith("connexion.php"))
-    verifie("conditions obligatoires", "erreur=conditions" in visiteur.va("/cours/acheter.php", {"produit": COURS, "cours": COURS})[1])
-    verifie("produit sans prix refusé", visiteur.va("/cours/acheter.php", {"produit": "pack", "conditions": "1"})[0] == 404)
-    verifie("formulaire venu d'un autre site refusé", visiteur.va("/cours/acheter.php", {"produit": COURS, "conditions": "1"}, {"Origin": "https://ailleurs.test"})[0] == 405)
+    verifie("conditions obligatoires", "info=conditions" in (ajoute(visiteur), visiteur.va("/cours/acheter.php", {"x": "1"}))[1][1])
+    verifie("produit sans prix refusé", ajoute(visiteur, "pack")[0] == 404 and ajoute(visiteur, "le-symbole")[0] == 404)
+    verifie("panier vide : pas de paiement", Navigateur().va("/cours/acheter.php", {"conditions": "1"})[1].endswith("panier.php"))
+    verifie("formulaire venu d'un autre site refusé", visiteur.va("/cours/acheter.php", {"conditions": "1"}, {"Origin": "https://ailleurs.test"})[0] == 405)
     a = Navigateur(); s = achete(a, "Anne@Exemple.test")
     verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad")
     s["payment_status"] = "unpaid"
@@ -74,6 +94,7 @@ def parcours(d):
     verifie("lien de retour volé : pas de connexion", "achat=ok" in Navigateur().va("/cours/merci.php?session_id=" + s["id"])[1])
     verifie("retour de l'acheteur : connecté", a.va("/cours/merci.php?session_id=" + s["id"])[1] == SITE + "/cours/merci.php")
     verifie("page merci avec le bon courriel", "anne@exemple.test" in a.va("/cours/merci.php")[2])
+    verifie("panier vidé après l'achat, cours déjà acheté refusé", "Panier (" not in a.va("/cours/")[2] and ajoute(a)[1].endswith("info=deja"))
     c, h = signe({"type": "checkout.session.completed", "data": {"object": s}})
     verifie("webhook répété : un seul courriel", visiteur.va("/cours/webhook.php", c, h)[2] == "ok" and len(courriels) == 1)
     page = a.va("/cours/lecture.php?cours=" + COURS)[2]
@@ -106,12 +127,45 @@ def parcours(d):
     visiteur.va("/cours/merci.php?session_id=" + s["id"])
     verifie("un remboursement ne se rouvre pas", a.va("/cours/lecture.php?cours=" + COURS)[1].endswith("espace.php"))
 
-    config(d, prix={COURS: 99, "pack": 2900}); p = Navigateur()
-    verifie("cours seul et pack proposés ensemble", all(x in p.va("/cours/")[2] for x in ("0,99\u00a0$", "29\u00a0$", "prochaines vidéos sont incluses")))
+    tous = {c: "v-" + c for c in json.load(open(RACINE + "/donnees/cours.json"))["cours"]}
+    deux = {COURS: "video-1", "les-ailes": "video-11"}
+    config(d, prix={"essentiel": 1900, "pack": 2900}, videos=deux); p = Navigateur()
+    page = p.va("/cours/")[2]
+    verifie("bundle incomplet pas en vente, bibliothèque oui", "29\u00a0$" in page and ajoute(p, "essentiel")[0] == 404)
+    s = achete(p, "lea@exemple.test", COURS, "les-ailes")
+    verifie("deux cours dans un seul paiement", s["amount_total"] == 198 and s["metadata"]["p2"] and "line_items[1][price_data][unit_amount]" in s["params"])
+    n = len(courriels); p.va("/cours/merci.php?session_id=" + s["id"])
+    verifie("les deux cours ouverts, un seul courriel", all("<iframe" in p.va("/cours/lecture.php?cours=" + c)[2] for c in deux) and len(courriels) == n + 1)
+    c, h = signe({"type": "charge.refunded", "data": {"object": {"refunded": True, "payment_intent": s["payment_intent"]}}}); visiteur.va("/cours/webhook.php", c, h)
+    verifie("remboursement du panier : tout se ferme", all("<iframe" not in p.va("/cours/lecture.php?cours=" + c)[2] for c in deux))
+
+    p = Navigateur(); ajoute(p); ajoute(p, "les-ailes")
+    verifie("nombre d'articles affiché", "Panier (2)" in p.va("/cours/")[2])
+    ajoute(p, "les-ailes", "retirer"); verifie("article retiré", "Panier (1)" in p.va("/cours/panier.php")[2])
+    verifie("bibliothèque : cours compris retiré du panier", ajoute(p, "pack")[1].endswith("info=compris") and "Panier (1)" in p.va("/cours/panier.php")[2])
+    verifie("cours compris dans le panier refusé", ajoute(p)[1].endswith("info=deja"))
     s = achete(p, "paul@exemple.test", "pack"); p.va("/cours/merci.php?session_id=" + s["id"])
+    verifie("pack payé une seule fois au bon prix", s["amount_total"] == 2900)
     verifie("pack : cours 4 pas encore prêt", p.va("/cours/lecture.php?cours=le-symbole")[1].endswith("espace.php"))
-    config(d, prix={COURS: 99, "pack": 2900}, videos={COURS: "video-1", "le-symbole": "video-4"})
-    verifie("pack : nouveau cours ouvert sans repayer", "video-4" in p.va("/cours/lecture.php?cours=le-symbole")[2])
+    config(d, prix={"essentiel": 1900, "pack": 2900}, videos=tous)
+    verifie("pack : nouveau cours ouvert sans repayer", "v-le-symbole" in p.va("/cours/lecture.php?cours=le-symbole")[2])
+    q = Navigateur(); s = achete(q, "zoe@exemple.test", "essentiel"); q.va("/cours/merci.php?session_id=" + s["id"])
+    verifie("bundle complet : ses cours sont ouverts", s["amount_total"] == 1900 and "v-le-profil-9" in q.va("/cours/lecture.php?cours=le-profil-9")[2])
+    verifie("bundle déjà acheté refusé, bibliothèque encore possible", ajoute(q, "essentiel")[1].endswith("info=deja") and ajoute(q, "pack")[1].endswith("panier.php"))
+
+    cat = lambda *prefixes: {c: "v" for c in tous if c.startswith(prefixes)}
+    config(d, prix={}, videos=cat("le-duo-2-7") | {c: "v" for c, x in json.load(open(RACINE + "/donnees/cours.json"))["cours"].items()
+        if x["univers"] == "Couple" and x.get("profils") in (None, [2], [7])})
+    q = Navigateur(); page = q.va("/cours/")[2]
+    verifie("menu des duos : seul le duo prêt se choisit", 'value="duo-2-7">' in page and 'value="duo-2-8" disabled' in page and ajoute(q, "duo-2-8")[0] == 404 and ajoute(q, "duo-7-2")[0] == 404)
+    s = achete(q, "duo@exemple.test", "duo-2-7"); q.va("/cours/merci.php?session_id=" + s["id"])
+    espace = q.va("/cours/espace.php")[2]
+    verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and espace.count('class="feat"') == 17)
+    config(d, prix={}, videos=tous); q = Navigateur()
+    attendus = {"pack": 2999, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
+        "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
+    verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
+    verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 vidéos disponibles")))
 
     config(d, apercu="secret")
     verifie("aperçu : invisible du public", visiteur.va("/cours/")[0] == 404 and visiteur.va("/cours/connexion.php")[0] == 404)
@@ -124,9 +178,9 @@ with tempfile.TemporaryDirectory() as d:
     faux = HTTPServer(("127.0.0.1", 8191), Faux); threading.Thread(target=faux.serve_forever, daemon=True).start()
     env = {k: v for k, v in os.environ.items() if "proxy" not in k.lower()} | {"COURS_CONFIG": d + "/config.php", "PHP_CLI_SERVER_WORKERS": "3"}
     journal = open(d + "/journal", "w")
-    php = subprocess.Popen(["php", "-d", "opcache.enable_cli=0", "-S", "127.0.0.1:8190", "-t", RACINE], env=env, stdout=journal, stderr=journal, start_new_session=True)
+    php = subprocess.Popen(["php", "-d", "opcache.enable=0", "-S", "127.0.0.1:8190", "-t", RACINE], env=env, stdout=journal, stderr=journal, start_new_session=True)
     try:
-        time.sleep(1); parcours(d)
+        dates(); time.sleep(1); parcours(d)
         defauts = [l for l in open(d + "/journal") if re.search(r"Warning|Fatal|Deprecated|Notice", l)]
         verifie("aucune erreur PHP", not defauts)
         print(f"\n{ok} vérifications réussies.")
