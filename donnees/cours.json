@@ -31,7 +31,7 @@
     "Manager chaque profil": "2027-12"
   },
   "produits": {
-    "pack": {"titre": "Toute la bibliothèque", "resume": "Tous les cours disponibles, et toutes les prochaines vidéos sans repayer.", "cours": "tous", "prix": 2999},
+    "pack": {"titre": "Toute la bibliothèque", "resume": "Tous les cours disponibles, et toutes les prochaines vidéos sans repayer.", "cours": "tous", "prix": 7499},
     "essentiel": {"titre": "L'essentiel", "resume": "Les fondations, la carte d'ensemble et les neuf profils, pour partir de zéro.", "series": ["Les fondations", "La carte d'ensemble", "Les neuf profils"], "prix": 1999},
     "trouver-son-profil": {"titre": "Trouver son profil", "resume": "Les neuf profils, puis six cours pour se reconnaître et lever les doutes.", "series": ["Les neuf profils", "Trouver son profil"], "prix": 1299},
     "univers-theorie": {"titre": "Univers Théorie", "resume": "Les bases, les profils, les ailes, les sous-types, les passions et les niveaux.", "univers": "Théorie", "prix": 4499},
