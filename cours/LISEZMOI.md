@@ -19,8 +19,9 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
 - Tests : `python3 outils/tester-cours.py` (faux Stripe et Brevo, sans réseau).
 
 ## Mise en service
-1. **Bunny** : créer une bibliothèque Stream, y déposer la vidéo. Dans Security, activer l'authentification par jeton de la
-   vue intégrée, bloquer l'accès direct aux fichiers et n'autoriser que le domaine du site.
+1. **Bunny** : créer une bibliothèque Stream, y déposer la vidéo. Dans Security : activer MediaCage (Basic, gratuit),
+   l'authentification par jeton de la vue intégrée et le blocage de l'accès direct aux fichiers, puis ajouter le domaine du
+   site aux domaines autorisés, sans `https://` (et la version `www.` si elle existe).
 2. **Stripe, en mode test** : copier la clé secrète. Créer un webhook vers `https://DOMAINE/cours/webhook.php` avec
    `checkout.session.completed`, `checkout.session.async_payment_succeeded` et `charge.refunded`, puis copier son secret.
 3. **Hostinger** : créer `cours-config.php` d'après le modèle, avec un long mot secret dans `apercu`.
