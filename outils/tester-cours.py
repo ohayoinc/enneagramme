@@ -162,7 +162,7 @@ def parcours(d):
     espace = q.va("/cours/espace.php")[2]
     verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and espace.count('class="feat"') == 17)
     config(d, prix={}, videos=tous); q = Navigateur()
-    attendus = {"pack": 2999, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
+    attendus = {"pack": 7499, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
         "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
     verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 vidéos disponibles")))
