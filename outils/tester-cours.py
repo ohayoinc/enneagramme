@@ -79,6 +79,7 @@ def parcours(d):
     visiteur = Navigateur()
     liste = visiteur.va("/cours/")[2]
     verifie("page de tous les cours", liste.count('class="carte"') == 6 and len(re.findall(r"<li[ >]", liste)) == 272 and liste.count("Ajouter au panier</button>") == 1)
+    verifie("cercles réguliers seulement", 'data-style="champ"' not in liste and 'data-style="cercles"' in liste)
     verifie("page de vente avec son prix", "0,99\u00a0$" in visiteur.va("/cours/?cours=" + COURS)[2])
     verifie("espace fermé sans connexion", visiteur.va("/cours/espace.php")[1].endswith("connexion.php"))
     verifie("vidéo fermée sans connexion", visiteur.va("/cours/lecture.php?cours=" + COURS)[1].endswith("connexion.php"))
