@@ -28,17 +28,18 @@ page('Écrire à Benjamin', function () use ($client, $cours, $titre, $message, 
 <?php if ($envoye): ?>
   <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
   <h1>Votre message <em>est parti.</em></h1>
-  <p>Benjamin vous répondra à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
+  <p>Je vous réponds le plus rapidement possible, à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
   <a class="pill pill--ink" href="<?= $titre ? '/cours/lecture.php?cours=' . e($cours) : '/cours/espace.php' ?>"><?= $titre ? 'Retour au cours' : 'Retour à mes cours' ?></a>
 <?php else: ?>
   <h1>Écrire à <em>Benjamin</em></h1>
-  <p>La réponse arrivera à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
+  <p>Je vous réponds le plus rapidement possible, à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
   <?php if ($erreur): ?><p class="alerte" role="alert"><?= e($erreur) ?></p><?php endif ?>
   <form method="post" action="/cours/contact.php">
     <?php if ($titre): ?><input type="hidden" name="cours" value="<?= e($cours) ?>"><p class="sujet">À propos du cours « <?= e($titre) ?> »</p><?php endif ?>
     <label for="message">Votre message</label><textarea id="message" name="message" rows="7" maxlength="5000" required><?= e($message) ?></textarea>
     <button class="pill pill--ink">Envoyer</button>
   </form>
+  <?php messageries($titre ? $cours : '') ?>
   <a class="alt" href="/cours/espace.php">Retour à mes cours</a>
 <?php endif ?>
 </div></div>

@@ -180,3 +180,4 @@ header nav .sac{gap:.35rem}
 .watch .ecrire{margin:0 0 var(--section)}.watch .under{padding-bottom:4rem}
 @media(min-width:760px){.ecrire{grid-template-columns:auto minmax(0,1fr) auto}}
 @media(max-width:559px){.suivi{grid-template-columns:1fr auto}.suivi .lien{grid-row:2;grid-column:2}.suivi form{grid-column:1/-1}.suivi .petit{width:100%}}
+.ecrire .messageries,.messageries{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1rem;font-size:14px}.door .messageries{justify-content:center;margin:1.6rem 0 0}.messageries a{display:inline-flex;align-items:center;text-decoration:none}

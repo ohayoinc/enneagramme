@@ -37,6 +37,11 @@ return [
     // Facultatif : adresse qui reçoit les messages des apprenants (sinon celle de l'expéditeur)
     'contact'            => '',
 
+    // Facultatif : boutons de messagerie, montrés aux apprenants connectés. Vide = pas de bouton.
+    // WhatsApp : le numéro avec l'indicatif du pays ; Telegram : le nom d'utilisateur, sans @.
+    'whatsapp'           => '',
+    'telegram'           => '',
+
     // Identifiant Bunny de chaque vidéo. Absent = « À venir ».
     'videos'             => ['quest-ce-que-lenneagramme' => ''],
 ];

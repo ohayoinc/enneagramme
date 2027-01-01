@@ -300,10 +300,24 @@ function pourcent(?array $a): int { return !$a ? 0 : ($a['termine'] ? 100 : intd
 
 function barre(int $pourcent, string $nom): void { ?><span class="barre" role="progressbar" aria-label="<?= e($nom) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pourcent ?>"><span style="width:<?= $pourcent ?>%"></span></span><?php }
 
+/** Boutons de messagerie : seulement ceux renseignés dans cours-config.php, avec le nom du cours déjà écrit. */
+function messageries(string $cours = ''): void {
+    $titre = catalogue()['cours'][$cours]['titre'] ?? '';
+    $texte = rawurlencode('Bonjour Benjamin, ' . ($titre ? "j'ai une question sur le cours « $titre » : " : "j'ai une question : "));
+    $numero = preg_replace('/\D/', '', (string) config('whatsapp'));
+    $pseudo = preg_replace('/\W/', '', (string) config('telegram'));
+    $liens = array_filter([
+        'WhatsApp' => $numero ? 'https://wa.me/' . $numero . "?text=$texte" : '',
+        'Telegram' => $pseudo ? "https://t.me/$pseudo?text=$texte" : '',
+    ]);
+    if (!$liens) { return; } ?>
+<p class="messageries"><span>Ou par messagerie :</span><?php foreach ($liens as $nom => $lien): ?> <a class="petit" href="<?= e($lien) ?>" target="_blank" rel="noopener noreferrer"><?= $nom ?></a><?php endforeach ?></p>
+<?php }
+
 /** Bloc « écrire à Benjamin », présent sur toutes les pages de l'espace. */
 function bloc_contact(string $cours = ''): void { ?>
 <section class="ecrire"><img src="/images/photos/portrait-benjamin.webp" alt="" width="640" height="800" loading="lazy">
-  <div><h2>Une question ? <em>Écrivez-moi.</em></h2><p>Votre message m'arrive directement, et je vous réponds par courriel.</p></div>
+  <div><h2>Une question ? <em>Écrivez-moi.</em></h2><p>Votre message m'arrive directement, et je vous réponds le plus rapidement possible.</p><?php messageries($cours) ?></div>
   <a class="pill pill--ink" href="/cours/contact.php<?= $cours ? '?cours=' . e($cours) : '' ?>">Écrire à Benjamin</a></section>
 <?php }
 
@@ -352,7 +366,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=4">
+<link rel="stylesheet" href="/assets/cours.css?v=5">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>
