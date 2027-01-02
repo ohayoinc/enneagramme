@@ -21,8 +21,8 @@ if ($taux === null) { aller('/cours/panier.php?info=paiement'); }
 $jeton = bin2hex(random_bytes(32));
 $params = [
     'mode' => 'payment', 'locale' => 'fr',
-    'success_url' => config('url') . '/cours/merci.php?session_id={CHECKOUT_SESSION_ID}',
-    'cancel_url' => config('url') . '/cours/panier.php',
+    'success_url' => adresse_site() . '/cours/merci.php?session_id={CHECKOUT_SESSION_ID}',
+    'cancel_url' => adresse_site() . '/cours/panier.php',
     'client_reference_id' => hash('sha256', $jeton),
     'billing_address_collection' => 'required',
     'metadata' => ['lieu' => $lieu, 'conditions' => 'acceptées le ' . gmdate('c')],
