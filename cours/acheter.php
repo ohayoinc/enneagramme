@@ -26,6 +26,7 @@ $params = [
     'client_reference_id' => hash('sha256', $jeton),
     'billing_address_collection' => 'required',
     'metadata' => ['lieu' => $lieu, 'conditions' => 'acceptées le ' . gmdate('c')],
+    'payment_method_types' => ['card'],   // carte seulement (Apple Pay et Google Pay compris)
     'line_items' => [],
 ];
 foreach ($articles as $i => $id) {

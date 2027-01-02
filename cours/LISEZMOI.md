@@ -30,7 +30,7 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
   total est alors annoncé « environ ». Totaux et bundles se calculent tout seuls.
 - Clés : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.
   Modèle : `inc/cours-config.example.php`. Jamais dans le dépôt, qui est public.
-- Clients et achats : `cours-donnees/cours.sqlite`, hors de `public_html`. À inclure dans les sauvegardes.
+- Clients et achats : `cours-donnees/cours-reel.sqlite` (et `cours.sqlite` pour les essais, avec une clé de test), hors de `public_html`. À inclure dans les sauvegardes.
 - Tests : `python3 outils/tester-cours.py` (faux Stripe et Brevo, sans réseau).
 
 ## Mise en service
@@ -41,8 +41,8 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
    `checkout.session.completed`, `checkout.session.async_payment_succeeded` et `charge.refunded`, puis copier son secret.
 3. **Hostinger** : créer `cours-config.php` d'après le modèle, avec un long mot secret dans `apercu`.
 4. Ouvrir `https://DOMAINE/cours/?apercu=MOT` et acheter avec la carte de test 4242 4242 4242 4242.
-5. **Ouverture** : clés Stripe réelles (et un webhook réel), `stripe_taxes` selon le comptable, `apercu` vidé. Supprimer
-   avant la base des essais, pour repartir sans achats de test.
+5. **Ouverture** : clés Stripe réelles (et un webhook réel), `stripe_taxes` selon le comptable, puis `apercu` vidé en
+   dernier. Avec une clé de test, les pages restent fermées si `apercu` est vide. Lien du menu : `outils/ouvrir-au-public.py`.
 
 À vérifier avant l'ouverture : texte de la case de rétractation, conditions de vente, politique de confidentialité
 (clients, Bunny), adresse d'expédition validée dans Brevo.

@@ -7,7 +7,7 @@
  * Sans ce fichier, toutes les pages de /cours/ répondent « introuvable ».
  */
 return [
-    // Adresse du site, sans barre à la fin (celle du staging pour les tests)
+    // Adresse du site, sans barre à la fin
     'url'                => 'https://enneagramme.co',
     // Mot secret : tant qu'il est rempli, les pages ne s'ouvrent qu'avec ?apercu=MOT.
     // Le vider ('') le jour de l'ouverture au public.

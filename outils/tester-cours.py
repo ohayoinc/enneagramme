@@ -95,7 +95,7 @@ def parcours(d):
     chez = lambda o: Navigateur().va("/cours/panier.php", {"action": "ajouter", "produit": COURS}, {"Host": "www.enneagramme.co", "Origin": o})
     verifie("adresse du visiteur suivie, autre site toujours refusé", chez("https://www.enneagramme.co")[1].startswith("https://www.enneagramme.co/cours/panier.php") and chez("https://ailleurs.test")[0] == 405)
     a = Navigateur(); s = achete(a, "Anne@Exemple.test")
-    verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad")
+    verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad" and s["params"]["payment_method_types[0]"] == "card")
     verifie("Québec : TPS 5 % et TVQ 9,975 %, créées une seule fois", [(t["display_name"], t["percentage"]) for t in taux] == [("TPS", "5"), ("TVQ", "9.975")]
         and [s["params"].get(f"line_items[0][tax_rates][{i}]") for i in (0, 1)] == ["txr_1", "txr_2"] and (achete(Navigateur(), "x@exemple.test"), len(taux))[1] == 2)
     s["payment_status"] = "unpaid"
@@ -195,6 +195,10 @@ def parcours(d):
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
     verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 vidéos disponibles")))
 
+    config(d, stripe_cle="rk_live_x")
+    verifie("clé réelle : les essais n'ouvrent rien", p.va("/cours/espace.php")[1].endswith("connexion.php") and os.path.exists(d + "/donnees/cours-reel.sqlite"))
+    config(d, stripe_api="")
+    verifie("clé de test sans mot secret : pages fermées au public", visiteur.va("/cours/")[0] == 404)
     config(d, apercu="secret")
     verifie("aperçu : invisible du public", visiteur.va("/cours/")[0] == 404 and visiteur.va("/cours/connexion.php")[0] == 404)
     verifie("aperçu : visible avec le mot secret", visiteur.va("/cours/?apercu=secret")[0] == 200 and visiteur.va("/cours/")[0] == 200)

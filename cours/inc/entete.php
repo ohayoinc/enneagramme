@@ -35,7 +35,7 @@
     <div class="flex items-center gap-4">
       <?php if ($nbPanier): ?><a class="espace sac" href="/cours/panier.php" aria-label="Panier (<?= $nbPanier ?>)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg><?= $nbPanier ?></a><?php endif ?>
       <a class="espace" href="<?= e($lienEspace) ?>" aria-label="Votre espace"><span class="moi-texte">Votre espace</span><svg class="moi-icone" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.5 3.6-7 8-7s7.400 2.500 8 7"/></svg></a>
-      <a class="hidden md:block bg-white text-[#ffffff] font-label font-bold text-[11px] tracking-widest uppercase px-8 py-3 hover:bg-[#333333] transition-colors duration-300" href="mailto:benjamin@ohayo.io">Contact</a>
+      <a class="hidden md:block bg-white text-[#ffffff] font-label font-bold text-[11px] tracking-widest uppercase px-8 py-3 hover:bg-[#333333] transition-colors duration-300" href="mailto:benjamin@enneagramme.co">Contact</a>
       <button id="burger" class="md:hidden flex flex-col justify-center gap-[5px] p-2" onclick="toggleMenu()" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-menu">
         <span class="block w-6 h-[1.5px] bg-white transition-all duration-300"></span>
         <span class="block w-6 h-[1.5px] bg-white transition-all duration-300"></span>
@@ -56,6 +56,6 @@
   <a href="/accompagnements.html" class="font-headline font-bold tracking-tighter uppercase text-sm text-[#333333] hover:text-white transition-colors">Accompagnements</a>
   <a href="/a-propos.html" class="font-headline font-bold tracking-tighter uppercase text-sm text-[#333333] hover:text-white transition-colors">À propos</a>
   <a href="/blog.html" class="font-headline font-bold tracking-tighter uppercase text-sm text-[#333333] hover:text-white transition-colors">Blog</a>
-  <a href="mailto:benjamin@ohayo.io" class="bg-white text-[#ffffff] font-label font-bold text-[11px] tracking-widest uppercase px-8 py-3 hover:bg-[#333333] transition-colors duration-300 text-center mt-2">Contact</a>
+  <a href="mailto:benjamin@enneagramme.co" class="bg-white text-[#ffffff] font-label font-bold text-[11px] tracking-widest uppercase px-8 py-3 hover:bg-[#333333] transition-colors duration-300 text-center mt-2">Contact</a>
 </div>
 <script>function toggleMenu(){var m=document.getElementById('mobile-menu');var b=document.getElementById('burger');var open=m.style.display==='flex';m.style.display=open?'none':'flex';b.setAttribute('aria-expanded',open?'false':'true');b.setAttribute('aria-label',open?'Ouvrir le menu':'Fermer le menu');}</script>

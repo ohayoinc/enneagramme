@@ -39,6 +39,9 @@ function introuvable(): never {
     exit;
 }
 
+/** Clé Stripe de test (ou absente) : aucun argent réel. */
+function en_essai(): bool { return !preg_match('/^(sk|rk)_live_/', (string) config('stripe_cle')); }
+
 /** À appeler en tête de chaque page : site configuré, aperçu protégé, en-têtes. */
 function demarrer(): void {
     header('X-Content-Type-Options: nosniff');
@@ -47,6 +50,8 @@ function demarrer(): void {
     header('Referrer-Policy: strict-origin-when-cross-origin');
     if (!adresse_site() || !config('donnees')) { introuvable(); }
     $mot = (string) config('apercu');
+    // Jamais de vente ouverte au public avec une clé de test : n'importe qui aurait les cours avec une fausse carte.
+    if ($mot === '' && en_essai() && !config('stripe_api')) { introuvable(); }
     if ($mot !== '') {
         header('X-Robots-Tag: noindex, nofollow');
         $attendu = hash('sha256', 'apercu' . $mot);
@@ -84,7 +89,8 @@ function bd(): PDO {
     $dossier = (string) config('donnees');
     if (!is_dir($dossier)) { mkdir($dossier, 0700, true); }
     if (!is_file("$dossier/.htaccess")) { file_put_contents("$dossier/.htaccess", "Require all denied\n"); }
-    $bd = new PDO("sqlite:$dossier/cours.sqlite", null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    // Vrais achats et achats d'essai ne se mélangent jamais : chaque mode de Stripe a son fichier.
+    $bd = new PDO("sqlite:$dossier/" . (en_essai() ? 'cours' : 'cours-reel') . '.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $bd->exec('PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;');
     $bd->exec('
         CREATE TABLE IF NOT EXISTS clients (id INTEGER PRIMARY KEY, courriel TEXT NOT NULL UNIQUE, cree INTEGER NOT NULL);
@@ -319,7 +325,7 @@ function enregistrer_achat(array $s): ?int {
     if ($nouveaux) {
         courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
             . '</ul><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
-            . e(adresse_site()) . '/cours/connexion.php">Retrouver vos cours</a></p>');
+            . e(adresse_site()) . '/cours/connexion.php">Retrouver vos cours</a></p><p style="font-size:13px;color:#555">Au moment du paiement, vous avez demandé l\'accès immédiat aux vidéos et renoncé à votre droit de rétractation. Mes <a href="' . e(adresse_site()) . '/cgv.html">conditions de vente</a> s\'appliquent.</p>');
     }
     return $client;
 }
