@@ -31,7 +31,7 @@ $params = [
 ];
 foreach ($articles as $i => $id) {
     $params['metadata']['p' . ($i + 1)] = $id;
-    $ligne = ['quantity' => 1, 'price_data' => ['currency' => 'cad', 'unit_amount' => prix($id), 'product_data' => ['name' => produit($id)['titre']]]];
+    $ligne = ['quantity' => 1, 'price_data' => ['currency' => 'cad', 'unit_amount' => prix($id), 'product_data' => ['name' => produit($id)['titre']] + (($note = note_bibliotheque($id)) ? ['description' => $note] : [])]];
     if ($auto) { $ligne['price_data']['tax_behavior'] = 'exclusive'; }
     if ($taux) { $ligne['tax_rates'] = $taux; }
     $params['line_items'][] = $ligne;

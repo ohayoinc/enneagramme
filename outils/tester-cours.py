@@ -172,6 +172,14 @@ def parcours(d):
 
     tous = {c: "v-" + c for c in json.load(open(RACINE + "/donnees/cours.json"))["cours"]}
     deux = {COURS: "video-1", "les-ailes": "video-11"}
+    note = "1 cours disponible aujourd&#039;hui. Les prochains s&#039;ajoutent"
+    config(d, prix={}); m = Navigateur(); s = achete(m, "marc@exemple.test"); m.va("/cours/merci.php?session_id=" + s["id"])
+    verifie("bibliothèque proposée à qui a déjà le cours 1", ajoute(m, "pack")[1].endswith("panier.php") and all(note in m.va(u)[2] for u in ("/cours/", "/cours/panier.php")))
+    s = achete(m, "marc@exemple.test", "pack"); m.va("/cours/merci.php?session_id=" + s["id"])
+    verifie("bibliothèque vendue à 74,99 $, ce qui est disponible dit à Stripe et dans le courriel", s["metadata"]["p1"] == "pack" and "1 cours disponible" in str(s["params"])
+        and note in [x for x in courriels if x["subject"] == "Votre espace est ouvert"][-1]["htmlContent"] and "7499" in str(s["params"]))
+    config(d, prix={}, videos_essai={COURS: "video-1", "ce-que-lenneagramme-nest-pas": "video-2"})
+    verifie("bibliothèque : le cours 2 s'ouvre sans repayer, déjà achetée refusée", "video-2" in m.va("/cours/lecture.php?cours=ce-que-lenneagramme-nest-pas")[2] and ajoute(m, "pack")[1].endswith("info=deja"))
     config(d, prix={"essentiel": 1900, "pack": 2900}, videos_essai=deux); p = Navigateur()
     page = p.va("/cours/")[2]
     verifie("bundle incomplet pas en vente, bibliothèque oui", "29\u00a0$" in page and ajoute(p, "essentiel")[0] == 404)
@@ -205,14 +213,11 @@ def parcours(d):
     espace = q.va("/cours/espace.php")[2]
     verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and len(set(re.findall(r"lecture\.php\?cours=([\w-]+)", espace))) == 17)
     config(d, prix={}, videos_essai=tous); q = Navigateur()
-    if time.strftime("%Y-%m") < "2027-02":
-        verifie("bibliothèque pas en vente avant février", ajoute(q, "pack")[0] == 404 and "À venir en février 2027" in q.va("/cours/")[2])
-    config(d, prix={"pack": 7499}, videos_essai=tous); q = Navigateur()
     verifie("prix normal barré sur la bibliothèque", "74,99 $ au lieu de 269,28 $" in re.sub(r"<[^>]+>", "", q.va("/cours/")[2].replace("\u00a0", " ")))
     attendus = {"pack": 7499, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
         "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
-    verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 vidéos disponibles")))
+    verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 cours disponibles")))
 
     verifie("version de Stripe fixée à chaque appel", versions == {"2025-09-30.clover"})
     config(d, stripe_cle="rk_live_x")

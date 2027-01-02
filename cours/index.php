@@ -40,10 +40,9 @@ $dernier = $dernier[1] ?? null;
 
 /** Carte d'un bundle. */
 $lot = function (string $id, string $classe = '') use ($bouton) {
-    $p = produit($id); $cours = cours_du_produit($id); $tous = ($p['cours'] ?? null) === 'tous';
-    $prets = count(array_filter($cours, 'est_pret')); ?>
+    $p = produit($id); $cours = cours_du_produit($id); $tous = ($p['cours'] ?? null) === 'tous'; ?>
     <div class="lot <?= $classe ?>"><h3><?= e($p['titre']) ?></h3><p><?= e($p['resume']) ?></p>
-      <p class="compte"><?= $tous ? e(($prets ? $prets . ($prets > 1 ? ' vidéos disponibles' : ' vidéo disponible') . " aujourd'hui" : '')) : count($cours) . ' vidéos · ' . e(duree_totale($cours)) ?></p>
+      <p class="compte"><?= $tous ? e(note_bibliotheque($id)) : count($cours) . ' vidéos · ' . e(duree_totale($cours)) ?></p>
       <div class="bas"><?= prix_html($id) ?><?php $bouton($id, $p['titre']) ?></div></div><?php
 };
 

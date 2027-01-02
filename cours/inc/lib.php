@@ -229,8 +229,8 @@ function est_pret(string $cours): bool { return video($cours) !== ''; }
  *  Dates dans cours.json : « parutions » par série, ou « parution » sur un cours, au format 2027-02. */
 function a_venir(string $id): string {
     $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    $fin = attend($id) ? produit($id)['vente_des'] : '';
-    foreach ($fin !== '' ? [] : cours_du_produit($id) as $cours) {
+    $fin = '';
+    foreach (cours_du_produit($id) as $cours) {
         if (est_pret($cours)) { continue; }
         $c = catalogue()['cours'][$cours];
         $date = $c['parution'] ?? catalogue()['parutions'][$c['serie']] ?? '';
@@ -243,14 +243,11 @@ function a_venir(string $id): string {
 /** Prix en cents écrit dans cours.json ; la configuration peut le remplacer. */
 function tarif(string $id): int { return (int) (config('prix')[$id] ?? produit($id)['prix'] ?? 0); }
 
-/** Vrai avant le mois « vente_des » (2027-02) écrit dans cours.json ; un prix inscrit dans la configuration passe outre. */
-function attend(string $id): bool { return !isset(config('prix')[$id]) && (produit($id)['vente_des'] ?? '') > date('Y-m'); }
-
 /** Prix en cents, ou 0 si le produit n'est pas en vente. Un bundle attend que toutes ses vidéos soient prêtes ;
  *  seule la bibliothèque (« tous ») se vend avant d'être complète. */
 function prix(string $id): int {
     $p = produit($id);
-    if (!$p || attend($id)) { return 0; }
+    if (!$p) { return 0; }
     $cours = cours_du_produit($id);
     $prets = count(array_filter($cours, 'est_pret'));
     if ($prets === 0 || ($p['cours'] ?? null) !== 'tous' && $prets < count($cours)) { return 0; }
@@ -345,6 +342,13 @@ function prix_html(string $id): string {
         . ($normal ? ' <span class="sr-only">au lieu de</span> <s>' . e(prix_affiche($normal)) . '</s>' : '') . '</span>';
 }
 
+/** Ce que l'acheteur de la bibliothèque reçoit aujourd'hui ; vide pour les autres produits. */
+function note_bibliotheque(string $id): string {
+    if ((produit($id)['cours'] ?? null) !== 'tous') { return ''; }
+    $n = count(array_filter(cours_du_produit($id), 'est_pret'));
+    return $n . ($n > 1 ? ' cours disponibles' : ' cours disponible') . " aujourd'hui. Les prochains s'ajoutent à votre espace au fil des sorties.";
+}
+
 function prix_affiche(int $cents): string { return str_replace(',00', '', number_format($cents / 100, 2, ',', ' ')) . "\u{a0}$"; }
 
 /** Ouvre l'accès pour une session Stripe payée. Peut être rappelée sans risque. Renvoie l'id du client, ou null. */
@@ -362,7 +366,7 @@ function enregistrer_achat(array $s): ?int {
         // « montant » est le total du paiement, répété sur chacun de ses articles.
         $ajoute = requete('INSERT OR IGNORE INTO achats (client, produit, stripe_session, stripe_paiement, montant, taxes, lieu, conditions, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [$client, $produit, $s['id'], $s['payment_intent'] ?? null, $s['amount_total'] ?? null, $s['total_details']['amount_tax'] ?? null, $lieu, $s['metadata']['conditions'] ?? null, time()])->rowCount() > 0;
-        if ($ajoute) { $nouveaux[] = '<li>' . e(produit($produit)['titre']) . '</li>'; }
+        if ($ajoute) { $note = note_bibliotheque($produit); $nouveaux[] = '<li>' . e(produit($produit)['titre']) . ($note ? '<br>' . e($note) : '') . '</li>'; }
     }
     if ($nouveaux) {
         courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
@@ -486,7 +490,7 @@ $adresse = 'https://enneagramme.co/cours/' . ($c ? '?cours=' . rawurlencode($_GE
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202701020300">
-<link rel="stylesheet" href="/assets/cours.css?v=14">
+<link rel="stylesheet" href="/assets/cours.css?v=15">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>
