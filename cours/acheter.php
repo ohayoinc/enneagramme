@@ -25,7 +25,7 @@ $params = [
     'cancel_url' => adresse_site() . '/cours/panier.php',
     'client_reference_id' => hash('sha256', $jeton),
     'billing_address_collection' => 'required',
-    'metadata' => ['lieu' => $lieu, 'conditions' => 'acceptées le ' . gmdate('c')],
+    'metadata' => ['site' => 'enneagramme.co', 'lieu' => $lieu, 'conditions' => 'acceptées le ' . gmdate('c')],
     'payment_method_types' => ['card'],   // carte seulement (Apple Pay et Google Pay compris)
     'line_items' => [],
 ];
@@ -37,7 +37,14 @@ foreach ($articles as $i => $id) {
     $params['line_items'][] = $ligne;
 }
 if ($auto) { $params['automatic_tax'] = ['enabled' => 'true']; }
-$s = stripe('checkout/sessions', $params);
+// Le compte Stripe est celui de l'entreprise et sert à d'autres ventes : la marque du site n'est posée que sur ces paiements.
+$marque = [
+    'branding_settings' => ['display_name' => 'Enneagramme.co', 'button_color' => '#000000', 'background_color' => '#ffffff'],
+    'custom_text' => ['submit' => ['message' => 'Vendu par Les Services Ohayo Inc.']],
+    'payment_intent_data' => ['statement_descriptor_suffix' => 'ENNEAGRAMME', 'description' => 'Cours en ligne, enneagramme.co', 'metadata' => ['site' => 'enneagramme.co']],
+];
+$s = stripe('checkout/sessions', $params + $marque, '2025-09-30.clover');
+if (empty($s['url'])) { $s = stripe('checkout/sessions', $params); }   // si Stripe refuse l'habillage, la vente passe quand même
 if (empty($s['url'])) { aller('/cours/panier.php?info=paiement'); }
 poser_cookie('cours_achat', $jeton, 86400);
 header('Location: ' . $s['url'], true, 303);

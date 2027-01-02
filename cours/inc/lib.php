@@ -137,9 +137,9 @@ function appel(string $url, array $entetes, ?string $corps): array {
     return is_array($donnees) ? $donnees : ['ok' => true];
 }
 
-function stripe(string $chemin, ?array $params = null): array {
+function stripe(string $chemin, ?array $params = null, string $version = ''): array {
     return appel((config('stripe_api') ?: 'https://api.stripe.com') . '/v1/' . $chemin,
-        ['Authorization: Bearer ' . config('stripe_cle')], $params === null ? null : http_build_query($params));
+        array_merge(['Authorization: Bearer ' . config('stripe_cle')], $version ? ["Stripe-Version: $version"] : []), $params === null ? null : http_build_query($params));
 }
 
 /** $repondreA : adresse du client, pour les messages envoyés à Benjamin. Sans elle, le courriel part signé au client. */

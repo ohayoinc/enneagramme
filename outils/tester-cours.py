@@ -96,6 +96,9 @@ def parcours(d):
     verifie("adresse du visiteur suivie, autre site toujours refusé", chez("https://www.enneagramme.co")[1].startswith("https://www.enneagramme.co/cours/panier.php") and chez("https://ailleurs.test")[0] == 405)
     a = Navigateur(); s = achete(a, "Anne@Exemple.test")
     verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad" and s["params"]["payment_method_types[0]"] == "card")
+    verifie("marque du site posée sur ce paiement seulement", s["params"].get("branding_settings[display_name]") == "Enneagramme.co" and s["params"].get("payment_intent_data[statement_descriptor_suffix]") == "ENNEAGRAMME")
+    c, h = signe({"type": "checkout.session.completed", "data": {"object": {"id": "cs_autre", "payment_status": "paid", "metadata": {"commande": "12"}, "customer_details": {"email": "autre@exemple.test"}}}})
+    n = len(courriels); verifie("autre vente du même compte Stripe ignorée", visiteur.va("/cours/webhook.php", c, h)[0] == 200 and len(courriels) == n)
     verifie("Québec : TPS 5 % et TVQ 9,975 %, créées une seule fois", [(t["display_name"], t["percentage"]) for t in taux] == [("TPS", "5"), ("TVQ", "9.975")]
         and [s["params"].get(f"line_items[0][tax_rates][{i}]") for i in (0, 1)] == ["txr_1", "txr_2"] and (achete(Navigateur(), "x@exemple.test"), len(taux))[1] == 2)
     s["payment_status"] = "unpaid"
