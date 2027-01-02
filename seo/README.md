@@ -29,9 +29,15 @@ La validation DNS couvre `http`, `https`, `www` et sans `www` : aucune balise à
 Tant que l'ID est vide, le script ne fait rien et aucun bandeau n'apparaît.
 Hors production (staging), le script ajoute une balise `noindex` pour que Google n'indexe pas le staging.
 
+### Metricool
+
+Les visites du site apparaissent aussi dans Metricool. La balise est dans `assets/analytics.js`
+(`METRICOOL_HASH`), avec le même accord que GA4. Elle ne se charge que sur enneagramme.co,
+jamais sur le staging, ni dans le panier ou l'espace membre de `/cours/`.
+
 ### Consentement (Loi 25)
 
-Le bandeau propose *Accepter / Refuser*. Aucun script Google n'est chargé avant « Accepter ».
+Le bandeau propose *Accepter / Refuser*. Aucun script Google ou Metricool n'est chargé avant « Accepter ».
 Le choix est conservé 13 mois ; le lien « gérer mes témoins » de la page Confidentialité
 (attribut `data-consent-open`, réutilisable n'importe où) permet de le modifier.
 

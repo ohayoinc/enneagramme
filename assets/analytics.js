@@ -1,9 +1,13 @@
 /*
  * Mesure d'audience : enneagramme.co
  *
- * Google Analytics 4, chargé UNIQUEMENT après consentement explicite du visiteur
- * (Loi 25 du Québec / RGPD). Tant que le visiteur n'a pas accepté, aucun script
- * Google n'est chargé et aucun témoin n'est déposé.
+ * Google Analytics 4 et Metricool, chargés UNIQUEMENT après consentement explicite
+ * du visiteur (Loi 25 du Québec / RGPD). Tant que le visiteur n'a pas accepté,
+ * aucun de ces scripts n'est chargé et aucun témoin n'est déposé.
+ *
+ * Metricool n'est chargé que sur enneagramme.co (jamais sur le staging, qui fausserait
+ * les chiffres) et, dans /cours/, seulement sur la page publique des cours : ni
+ * panier, ni paiement, ni espace membre.
  *
  * Pour activer : renseigner GA_MEASUREMENT_ID ci-dessous (format « G-XXXXXXXXXX »,
  * visible dans GA4 > Administration > Flux de données > Web).
@@ -13,7 +17,10 @@
   'use strict';
 
   var GA_MEASUREMENT_ID = 'G-YSH1XBCB1S';
-  var STORAGE_KEY = 'ennea-consent-v1';
+  var METRICOOL_HASH = '1ee0c2c49bf44ec3af2bc17d0426b095';
+  var STORAGE_KEY = 'ennea-consent-v2';
+  // v1 : accord donné pour Google Analytics seul, avant l'ajout de Metricool.
+  var OLD_STORAGE_KEY = 'ennea-consent-v1';
   var CONSENT_MAX_AGE_DAYS = 395; // ~13 mois, durée maximale recommandée
 
   var IS_PROD = /^(www\.)?enneagramme\.co$/.test(location.hostname);
@@ -29,9 +36,9 @@
 
   if (!GA_MEASUREMENT_ID) return;
 
-  function readConsent() {
+  function readConsent(key) {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(key);
       if (!raw) return null;
       var data = JSON.parse(raw);
       if (!data || !data.date) return null;
@@ -66,6 +73,20 @@
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
     document.head.appendChild(s);
     trackClicks();
+  }
+
+  var metricoolLoaded = false;
+  function loadMetricool() {
+    if (metricoolLoaded || !METRICOOL_HASH || !IS_PROD) return;
+    if (/^\/cours\/(?!(index\.php)?$)/.test(location.pathname)) return;
+    metricoolLoaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://tracker.metricool.com/resources/be.js';
+    s.onload = function () {
+      if (window.beTracker) window.beTracker.t({ hash: METRICOOL_HASH });
+    };
+    document.head.appendChild(s);
   }
 
   function deleteGaCookies() {
@@ -121,7 +142,7 @@
     ].join(';');
     var btn = 'cursor:pointer;padding:10px 20px;border-radius:var(--r-pill,999px);font:inherit;font-weight:500;border:1px solid var(--ink,#000);';
     banner.innerHTML =
-      '<p style="margin:0 0 16px">J\u2019utilise des témoins de mesure d\u2019audience (Google Analytics) ' +
+      '<p style="margin:0 0 16px">J\u2019utilise des témoins de mesure d\u2019audience (Google Analytics et Metricool) ' +
       'pour comprendre quelles pages vous sont utiles et améliorer le site. Ils ne sont déposés qu\u2019avec votre accord. ' +
       '<a href="/confidentialite.html#cookies" style="color:var(--ink,#000);text-decoration:underline">En savoir plus</a></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">' +
@@ -135,9 +156,10 @@
       hideBanner();
       if (v === 'granted') {
         loadAnalytics();
+        loadMetricool();
       } else {
         deleteGaCookies();
-        if (loaded) location.reload(); // décharge gtag déjà présent
+        if (loaded || metricoolLoaded) location.reload(); // décharge les scripts déjà présents
       }
     });
     document.body.appendChild(banner);
@@ -152,9 +174,18 @@
   });
 
   function init() {
-    var consent = readConsent();
-    if (consent === 'granted') loadAnalytics();
-    else if (consent === null) showBanner();
+    var consent = readConsent(STORAGE_KEY);
+    if (consent === 'granted') {
+      loadAnalytics();
+      loadMetricool();
+    } else if (consent === null) {
+      // Un ancien refus reste un refus ; un ancien accord ne vaut que pour Google :
+      // on redemande avant de charger Metricool.
+      var old = readConsent(OLD_STORAGE_KEY);
+      if (old === 'denied') return;
+      if (old === 'granted') loadAnalytics();
+      showBanner();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
