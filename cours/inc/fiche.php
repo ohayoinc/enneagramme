@@ -17,7 +17,7 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
     <h1 class="title-xl"><?= titre_cours($c) ?></h1>
     <p class="lede"><?= e($c['accroche']) ?></p>
     <?php if ($possede): ?>
-    <div class="buy"><a class="pill pill--ink" href="/cours/espace.php">Retrouver mes cours</a></div>
+    <div class="buy"><a class="pill pill--ink" href="/cours/espace.php">Retrouver vos cours</a></div>
     <?php elseif (!$offres): ?>
     <p class="price buy"><b><?= e(a_venir($id)) ?></b></p>
     <?php else: ?>
@@ -35,7 +35,7 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
     <?php endif ?>
   </div>
   <div>
-    <div class="screen"><img src="<?= e($c['image']) ?>" alt="Image tirée du cours" width="1280" height="720">
+    <div class="screen"><img src="<?= e($c['image']) ?>" alt="" width="1280" height="720">
       <?php if (!empty($c['extrait_youtube'])): ?><a class="play" href="https://www.youtube.com/watch?v=<?= e(rawurlencode($c['extrait_youtube'])) ?>" target="_blank" rel="noopener" aria-label="Regarder un extrait sur YouTube"><?= ICONE_LECTURE ?></a><?php endif ?></div>
     <?php if (!empty($c['extrait_youtube'])): ?><p class="cap">Regarder un extrait du cours</p><?php endif ?>
   </div>

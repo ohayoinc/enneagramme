@@ -26,6 +26,6 @@ page('Merci', function () use ($client, $prets) { ?>
   <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
   <h1>Merci, votre espace <em>est ouvert.</em></h1>
   <p>Il est lié à l'adresse <b><?= e($client['courriel']) ?></b>. Elle vous servira à revenir. Une erreur dans l'adresse ? Écrivez à benjamin@enneagramme.co.</p>
-  <a class="pill pill--ink" href="<?= count($prets) === 1 ? '/cours/lecture.php?cours=' . e($prets[0]) : '/cours/espace.php' ?>"><?= count($prets) === 1 ? 'Regarder le cours' : 'Voir mon espace' ?></a>
+  <a class="pill pill--ink" href="<?= count($prets) === 1 ? '/cours/lecture.php?cours=' . e($prets[0]) : '/cours/espace.php' ?>"><?= count($prets) === 1 ? 'Regarder le cours' : 'Voir vos cours' ?></a>
 </div></div>
 <?php });

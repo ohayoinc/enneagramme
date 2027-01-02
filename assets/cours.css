@@ -76,8 +76,8 @@ footer .flex{gap:1rem 2rem}
 @media(max-width:420px){header nav .espace{font-size:13px;padding:0}.buy .pill{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .play{display:block}
-.play i{position:absolute;left:30.6%;top:50%;margin:-38px 0 0 -38px}
-@media(max-width:600px){.play i{width:56px;height:56px;margin:-28px 0 0 -28px}}
+.play i{position:absolute;left:5.2%;bottom:7%}
+@media(max-width:600px){.play i{width:44px;height:44px}.play svg{width:16px;height:16px;margin-left:3px}}
 /* éléments propres aux vraies pages */
 .cours,.cours *{box-sizing:border-box}
 .two .lede{margin-top:1.2rem}
@@ -161,7 +161,7 @@ header nav .sac{gap:.35rem}
 .mes .carte h3{margin-top:1rem;font-size:1.15rem;font-weight:500;letter-spacing:-.01em;line-height:1.35}.mes .carte a:hover h3{text-decoration:underline;text-underline-offset:3px}
 .mes .carte small{display:block;margin-top:.2rem;font-size:14px;color:var(--muted)}
 .screen .art,.screen .art svg{width:100%;height:100%;display:block}
-.play--centre i{left:50%}
+.play--centre i{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}.play--centre:hover i{transform:translate(-50%,-50%) scale(1.06)}
 /* avancée, exercice, notes, contact */
 .barre{display:block;height:6px;border-radius:3px;background:#dededb;overflow:hidden}.barre span{display:block;height:100%;border-radius:3px;background:#000;transition:width .6s var(--ease)}
 .total-vu{margin-top:2.2rem}.total-vu p{display:flex;align-items:baseline;gap:.6rem}.total-vu b{font-size:clamp(2rem,3.6vw,2.8rem);font-weight:500;letter-spacing:-.04em}
@@ -184,3 +184,10 @@ header nav .sac{gap:.35rem}
 .total .lieu{display:block;margin:1.4rem 0 .5rem;font-weight:500}.total select{width:100%;min-height:50px;padding:0 1rem;border:1px solid #8a8a8a;border-radius:16px;background:#fff;color:#000;font:400 16px var(--sans)}
 #avec-taxes:not([hidden]){display:grid;gap:.5rem;margin:1.1rem 0 .4rem}#avec-taxes .petite,#avec-taxes .petite b{font-size:15px;font-weight:400;letter-spacing:0}
 .total select{appearance:none;padding-right:2.6rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1.1rem center/12px}
+/* Lecteur : le cadre dépasse l'image de --barre en haut (caché) et en bas, où tombent les commandes. Rien ne couvre la vidéo. */
+.screen--video{--barre:100px;aspect-ratio:auto;padding-bottom:calc(56.25% + var(--barre));background:#000;border-color:#000}
+.screen--video iframe{position:absolute;left:0;top:calc(-1*var(--barre));height:calc(100% + var(--barre))}
+.depart{position:absolute;inset:0;width:100%;padding:0;border:0;background:#000;color:#fff;cursor:pointer;display:flex;flex-direction:column}.depart[hidden]{display:none}
+.depart img{flex:1;min-height:0;height:0}.lancer{flex:none;height:var(--barre);width:100%;padding:0 clamp(1.2rem,3vw,2.2rem);display:flex;align-items:center;gap:1rem;font:500 17px var(--sans)}
+.lancer i{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}.lancer svg{width:18px;height:18px;margin-left:3px;fill:#000}
+.play:not(.play--centre) i{background:#fff}.play:not(.play--centre) svg{fill:#000}

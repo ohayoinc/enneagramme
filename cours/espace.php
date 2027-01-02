@@ -7,15 +7,15 @@ $client = exiger_client();
 $ouverts = cours_du_client((int) $client['id']);
 $avancees = avancees((int) $client['id']);
 
-page('Mes cours', function () use ($ouverts, $avancees) {
+page('Vos cours', function () use ($ouverts, $avancees) {
     $tous = catalogue()['cours'];
     $prets = array_filter($tous, fn($id) => in_array($id, $ouverts, true) && est_pret($id), ARRAY_FILTER_USE_KEY);
     // Les cours à acheter d'abord, puis les prochains, sans dérouler toute la bibliothèque
     $autres = array_diff_key($tous, $prets);
     $autres = array_slice(array_filter($autres, 'est_pret', ARRAY_FILTER_USE_KEY) + $autres, 0, 9, true); ?>
 <div class="wrap">
-  <div class="hello"><h1 class="title-xl">Mes <em>cours</em></h1>
-    <form action="/cours/deconnexion.php" method="post"><a class="out" href="/cours/contact.php">M'écrire</a> <button class="out">Me déconnecter</button></form></div>
+  <div class="hello"><h1 class="title-xl">Vos <em>cours</em></h1>
+    <form action="/cours/deconnexion.php" method="post"><a class="out" href="/cours/contact.php">Une question ?</a> <button class="out">Se déconnecter</button></form></div>
   <?php
   $pct = array_map(fn($id) => pourcent($avancees[$id] ?? null), array_combine(array_keys($prets), array_keys($prets)));
   $finis = count(array_filter($pct, fn($p) => $p === 100));

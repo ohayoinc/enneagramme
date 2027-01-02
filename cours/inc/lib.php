@@ -301,7 +301,7 @@ function enregistrer_achat(array $s): ?int {
     if ($nouveaux) {
         courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
             . '</ul><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
-            . e(adresse_site()) . '/cours/connexion.php">Retrouver mes cours</a></p>');
+            . e(adresse_site()) . '/cours/connexion.php">Retrouver vos cours</a></p>');
     }
     return $client;
 }
@@ -408,7 +408,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=6">
+<link rel="stylesheet" href="/assets/cours.css?v=7">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>

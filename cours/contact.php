@@ -23,13 +23,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-page("M'écrire", function () use ($client, $cours, $titre, $message, $erreur, $envoye) { ?>
+page('Une question ?', function () use ($client, $cours, $titre, $message, $erreur, $envoye) { ?>
 <div class="door"><div>
 <?php if ($envoye): ?>
   <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
   <h1>Votre message <em>est parti.</em></h1>
   <p>Je vous réponds le plus rapidement possible, à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
-  <a class="pill pill--ink" href="<?= $titre ? '/cours/lecture.php?cours=' . e($cours) : '/cours/espace.php' ?>"><?= $titre ? 'Retour au cours' : 'Retour à mes cours' ?></a>
+  <a class="pill pill--ink" href="<?= $titre ? '/cours/lecture.php?cours=' . e($cours) : '/cours/espace.php' ?>"><?= $titre ? 'Retour au cours' : 'Retour à vos cours' ?></a>
 <?php else: ?>
   <h1>Une question ? <em>Écrivez-moi.</em></h1>
   <p>Je vous réponds le plus rapidement possible, à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
@@ -40,7 +40,7 @@ page("M'écrire", function () use ($client, $cours, $titre, $message, $erreur, $
     <button class="pill pill--ink">Envoyer</button>
   </form>
   <?php messageries($titre ? $cours : '') ?>
-  <a class="alt" href="/cours/espace.php">Retour à mes cours</a>
+  <a class="alt" href="/cours/espace.php">Retour à vos cours</a>
 <?php endif ?>
 </div></div>
 <?php });
