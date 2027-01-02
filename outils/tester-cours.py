@@ -92,6 +92,8 @@ def parcours(d):
     verifie("produit sans prix refusé", ajoute(visiteur, "pack")[0] == 404 and ajoute(visiteur, "le-symbole")[0] == 404)
     verifie("panier vide : pas de paiement", Navigateur().va("/cours/acheter.php", {"conditions": "1"})[1].endswith("panier.php"))
     verifie("formulaire venu d'un autre site refusé", visiteur.va("/cours/acheter.php", {"conditions": "1"}, {"Origin": "https://ailleurs.test"})[0] == 405)
+    chez = lambda o: Navigateur().va("/cours/panier.php", {"action": "ajouter", "produit": COURS}, {"Host": "www.enneagramme.co", "Origin": o})
+    verifie("adresse du visiteur suivie, autre site toujours refusé", chez("https://www.enneagramme.co")[1].startswith("https://www.enneagramme.co/cours/panier.php") and chez("https://ailleurs.test")[0] == 405)
     a = Navigateur(); s = achete(a, "Anne@Exemple.test")
     verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad")
     verifie("Québec : TPS 5 % et TVQ 9,975 %, créées une seule fois", [(t["display_name"], t["percentage"]) for t in taux] == [("TPS", "5"), ("TVQ", "9.975")]

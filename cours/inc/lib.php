@@ -21,6 +21,12 @@ function config(?string $cle = null) {
     return $cle === null ? $c : ($c[$cle] ?? null);
 }
 
+/** Adresse du site : celle par laquelle le visiteur est venu si c'est une des nôtres, sinon celle des réglages. */
+function adresse_site(): string {
+    $hote = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    return in_array($hote, ['enneagramme.co', 'www.enneagramme.co', 'staging.enneagramme.co'], true) ? "https://$hote" : rtrim((string) config('url'), '/');
+}
+
 function catalogue(): array {
     static $c = null;
     return $c ??= json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/donnees/cours.json'), true, 32, JSON_THROW_ON_ERROR);
@@ -39,7 +45,7 @@ function demarrer(): void {
     header('Cache-Control: no-store');
     header('X-Frame-Options: SAMEORIGIN');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    if (!config('url') || !config('donnees')) { introuvable(); }
+    if (!adresse_site() || !config('donnees')) { introuvable(); }
     $mot = (string) config('apercu');
     if ($mot !== '') {
         header('X-Robots-Tag: noindex, nofollow');
@@ -55,16 +61,16 @@ function cookie(string $nom): string { $v = $_COOKIE[$nom] ?? ''; return is_stri
 function poser_cookie(string $nom, string $valeur, int $duree): void {
     setcookie($nom, $valeur, [
         'expires' => $duree > 0 ? time() + $duree : 1, 'path' => '/', 'httponly' => true,
-        'samesite' => 'Lax', 'secure' => str_starts_with((string) config('url'), 'https://'),
+        'samesite' => 'Lax', 'secure' => str_starts_with((string) adresse_site(), 'https://'),
     ]);
 }
 
-function aller(string $chemin): never { header('Location: ' . config('url') . $chemin, true, 303); exit; }
+function aller(string $chemin): never { header('Location: ' . adresse_site() . $chemin, true, 303); exit; }
 
 /** Formulaires : POST envoyé depuis notre propre site seulement. */
 function exiger_post(): void {
     $origine = $_SERVER['HTTP_ORIGIN'] ?? '';
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($origine !== '' && $origine !== config('url'))) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($origine !== '' && $origine !== adresse_site())) {
         http_response_code(405); exit('Requête refusée.');
     }
 }
@@ -295,7 +301,7 @@ function enregistrer_achat(array $s): ?int {
     if ($nouveaux) {
         courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
             . '</ul><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
-            . e(config('url')) . '/cours/connexion.php">Retrouver mes cours</a></p>');
+            . e(adresse_site()) . '/cours/connexion.php">Retrouver mes cours</a></p>');
     }
     return $client;
 }
