@@ -229,8 +229,8 @@ function est_pret(string $cours): bool { return video($cours) !== ''; }
  *  Dates dans cours.json : « parutions » par série, ou « parution » sur un cours, au format 2027-02. */
 function a_venir(string $id): string {
     $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    $fin = '';
-    foreach (cours_du_produit($id) as $cours) {
+    $fin = attend($id) ? produit($id)['vente_des'] : '';
+    foreach ($fin !== '' ? [] : cours_du_produit($id) as $cours) {
         if (est_pret($cours)) { continue; }
         $c = catalogue()['cours'][$cours];
         $date = $c['parution'] ?? catalogue()['parutions'][$c['serie']] ?? '';
@@ -243,11 +243,14 @@ function a_venir(string $id): string {
 /** Prix en cents écrit dans cours.json ; la configuration peut le remplacer. */
 function tarif(string $id): int { return (int) (config('prix')[$id] ?? produit($id)['prix'] ?? 0); }
 
+/** Vrai avant le mois « vente_des » (2027-02) écrit dans cours.json ; un prix inscrit dans la configuration passe outre. */
+function attend(string $id): bool { return !isset(config('prix')[$id]) && (produit($id)['vente_des'] ?? '') > date('Y-m'); }
+
 /** Prix en cents, ou 0 si le produit n'est pas en vente. Un bundle attend que toutes ses vidéos soient prêtes ;
  *  seule la bibliothèque (« tous ») se vend avant d'être complète. */
 function prix(string $id): int {
     $p = produit($id);
-    if (!$p) { return 0; }
+    if (!$p || attend($id)) { return 0; }
     $cours = cours_du_produit($id);
     $prets = count(array_filter($cours, 'est_pret'));
     if ($prets === 0 || ($p['cours'] ?? null) !== 'tous' && $prets < count($cours)) { return 0; }

@@ -197,6 +197,9 @@ def parcours(d):
     espace = q.va("/cours/espace.php")[2]
     verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and len(set(re.findall(r"lecture\.php\?cours=([\w-]+)", espace))) == 17)
     config(d, prix={}, videos_essai=tous); q = Navigateur()
+    if time.strftime("%Y-%m") < "2027-02":
+        verifie("bibliothèque pas en vente avant février", ajoute(q, "pack")[0] == 404 and "À venir en février 2027" in q.va("/cours/")[2])
+    config(d, prix={"pack": 7499}, videos_essai=tous); q = Navigateur()
     attendus = {"pack": 7499, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
         "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
