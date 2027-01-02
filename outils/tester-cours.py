@@ -125,7 +125,7 @@ def parcours(d):
     verifie("message vide ou sans connexion refusé", "Écrivez votre message" in a.va("/cours/contact.php", {"message": " "})[2] and visiteur.va("/cours/contact.php")[1].endswith("connexion.php") and len(courriels) == n + 1)
     courriels.pop()
     contact = a.va("/cours/contact.php?cours=" + COURS)[2]
-    verifie("messageries : seulement celles renseignées", "https://wa.me/15550100?text=Bonjour%20Benjamin" in contact and "l%27Enn%C3%A9agramme" in contact and "t.me" not in contact)
+    verifie("messageries : seulement celles renseignées", "https://wa.me/15550100?text=Bonjour%20Benjamin" in contact and "l%27Enn%C3%A9agramme" in contact and "//t.me" not in contact and "https://m.me/1480261718497294" in contact)
     verifie("numéro jamais montré au public", "wa.me" not in visiteur.va("/cours/?cours=" + COURS)[2] + visiteur.va("/cours/contact.php")[2])
     verifie("cours non acheté refusé", a.va("/cours/lecture.php?cours=le-symbole")[1].endswith("espace.php"))
 

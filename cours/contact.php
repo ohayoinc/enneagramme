@@ -23,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-page('Écrire à Benjamin', function () use ($client, $cours, $titre, $message, $erreur, $envoye) { ?>
+page("M'écrire", function () use ($client, $cours, $titre, $message, $erreur, $envoye) { ?>
 <div class="door"><div>
 <?php if ($envoye): ?>
   <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
@@ -31,7 +31,7 @@ page('Écrire à Benjamin', function () use ($client, $cours, $titre, $message, 
   <p>Je vous réponds le plus rapidement possible, à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
   <a class="pill pill--ink" href="<?= $titre ? '/cours/lecture.php?cours=' . e($cours) : '/cours/espace.php' ?>"><?= $titre ? 'Retour au cours' : 'Retour à mes cours' ?></a>
 <?php else: ?>
-  <h1>Écrire à <em>Benjamin</em></h1>
+  <h1>Une question ? <em>Écrivez-moi.</em></h1>
   <p>Je vous réponds le plus rapidement possible, à l'adresse <b><?= e($client['courriel']) ?></b>.</p>
   <?php if ($erreur): ?><p class="alerte" role="alert"><?= e($erreur) ?></p><?php endif ?>
   <form method="post" action="/cours/contact.php">
