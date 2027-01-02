@@ -1,0 +1,7 @@
+# Page d'erreur du site
+ErrorDocument 404 /404.html
+
+# Dossiers de travail : utiles au dépôt, pas aux visiteurs (répondent 404)
+RedirectMatch 404 ^/(outils|seo|veille|contenu)(/|$)
+RedirectMatch 404 ^/README\.md$
+RedirectMatch 404 ^/donnees/[^/]+\.json$
