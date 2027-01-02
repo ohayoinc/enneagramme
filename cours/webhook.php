@@ -21,7 +21,8 @@ switch ($evt['type'] ?? '') {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded':
         // Le compte Stripe peut servir à d'autres ventes : les autres sont ignorées.
-        if (produits_payes($objet)) { enregistrer_achat($objet); }
+        // La session est relue avec notre version de l'API : le contenu de l'événement dépend, lui, de la version du webhook.
+        if (produits_payes($objet)) { enregistrer_achat(stripe('checkout/sessions/' . rawurlencode((string) ($objet['id'] ?? ''))) ?: $objet); }
         break;
     case 'charge.refunded':
         // Remboursement complet : l'accès se ferme. Partiel : il reste ouvert.

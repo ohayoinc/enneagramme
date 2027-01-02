@@ -8,18 +8,19 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, FAUX = "http://127.0.0.1:8190", "http://127.0.0.1:8191"
 COURS, SECRET = "quest-ce-que-lenneagramme", "whsec_test"
-sessions, courriels, taux = {}, [], []
+sessions, courriels, taux, versions = {}, [], [], set()
 
 class Faux(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def rep(self, o, code=200):
         self.send_response(code); self.end_headers(); self.wfile.write(json.dumps(o).encode())
     def do_GET(self):
+        versions.add(self.headers["Stripe-Version"])
         s = sessions.get(self.path.rsplit("/", 1)[-1]); self.rep(s or {"error": {"message": "inconnue"}}, 200 if s else 404)
     def do_POST(self):
         corps = self.rfile.read(int(self.headers["Content-Length"])).decode()
         if "smtp" in self.path: courriels.append(json.loads(corps)); return self.rep({"messageId": "1"}, 201)
-        p = dict(up.parse_qsl(corps))
+        p = dict(up.parse_qsl(corps)); versions.add(self.headers["Stripe-Version"])
         if "tax_rates" in self.path: taux.append(p); return self.rep({"id": f"txr_{len(taux)}"} if p["inclusive"] == "false" else {})
         i = f"cs_test_{len(sessions) + 1:06d}"
         sessions[i] = {"id": i, "url": f"{FAUX}/payer/{i}", "payment_status": "unpaid", "payment_intent": "pi_" + i, "params": p,
@@ -198,6 +199,7 @@ def parcours(d):
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
     verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 vidéos disponibles")))
 
+    verifie("version de Stripe fixée à chaque appel", versions == {"2025-09-30.clover"})
     config(d, stripe_cle="rk_live_x")
     verifie("clé réelle : les essais n'ouvrent rien", p.va("/cours/espace.php")[1].endswith("connexion.php") and os.path.exists(d + "/donnees/cours-reel.sqlite"))
     config(d, stripe_api="")

@@ -43,7 +43,7 @@ $marque = [
     'custom_text' => ['submit' => ['message' => 'Vendu par Les Services Ohayo Inc.']],
     'payment_intent_data' => ['statement_descriptor_suffix' => 'ENNEAGRAMME', 'description' => 'Cours en ligne, enneagramme.co', 'metadata' => ['site' => 'enneagramme.co']],
 ];
-$s = stripe('checkout/sessions', $params + $marque, '2025-09-30.clover');
+$s = stripe('checkout/sessions', $params + $marque);
 if (empty($s['url'])) { $s = stripe('checkout/sessions', $params); }   // si Stripe refuse l'habillage, la vente passe quand même
 if (empty($s['url'])) { aller('/cours/panier.php?info=paiement'); }
 poser_cookie('cours_achat', $jeton, 86400);

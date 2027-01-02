@@ -137,9 +137,12 @@ function appel(string $url, array $entetes, ?string $corps): array {
     return is_array($donnees) ? $donnees : ['ok' => true];
 }
 
-function stripe(string $chemin, ?array $params = null, string $version = ''): array {
+/** Version fixée à chaque appel : le compte de l'entreprise garde une version par défaut ancienne, dont ses autres ventes dépendent. */
+const VERSION_STRIPE = '2025-09-30.clover';
+
+function stripe(string $chemin, ?array $params = null): array {
     return appel((config('stripe_api') ?: 'https://api.stripe.com') . '/v1/' . $chemin,
-        array_merge(['Authorization: Bearer ' . config('stripe_cle')], $version ? ["Stripe-Version: $version"] : []), $params === null ? null : http_build_query($params));
+        ['Authorization: Bearer ' . config('stripe_cle'), 'Stripe-Version: ' . VERSION_STRIPE], $params === null ? null : http_build_query($params));
 }
 
 /** $repondreA : adresse du client, pour les messages envoyés à Benjamin. Sans elle, le courriel part signé au client. */
