@@ -34,7 +34,7 @@ $lot = function (string $id, string $classe = '') use ($bouton) {
     $p = produit($id); $cours = cours_du_produit($id); $tous = ($p['cours'] ?? null) === 'tous';
     $prets = count(array_filter($cours, 'est_pret')); ?>
     <div class="lot <?= $classe ?>"><h3><?= e($p['titre']) ?></h3><p><?= e($p['resume']) ?></p>
-      <p class="compte"><?= $tous ? e(($prets ? $prets . ($prets > 1 ? ' vidéos disponibles' : ' vidéo disponible') . " aujourd'hui · " : '') . duree_totale($cours) . ' à terme') : count($cours) . ' vidéos · ' . e(duree_totale($cours)) . ' · ' . e(prix_affiche(count($cours) * catalogue()['prix_cours'])) . " à l'unité" ?></p>
+      <p class="compte"><?= $tous ? e(($prets ? $prets . ($prets > 1 ? ' vidéos disponibles' : ' vidéo disponible') . " aujourd'hui" : '')) : count($cours) . ' vidéos · ' . e(duree_totale($cours)) ?></p>
       <div class="bas"><b><?= e(prix_affiche(tarif($id))) ?></b><?php $bouton($id, $p['titre']) ?></div></div><?php
 };
 
@@ -56,13 +56,10 @@ for ($a = 1; $a <= 9; $a++) {
 
 page('Les cours en ligne', function () use ($univers, $bouton, $lot, $famille, $profils, $duos) {
     $f = catalogue()['familles']; $unite = catalogue()['prix_cours'];
-    $compte = fn(string $id) => count($c = cours_du_produit($id)) . ' vidéos · ' . duree_totale($c) . ' · ' . prix_affiche(count($c) * $unite) . " à l'unité"; ?>
+    $compte = fn(string $id) => count($c = cours_du_produit($id)) . ' vidéos · ' . duree_totale($c); ?>
 <div class="wrap">
   <div class="tete"><h1 class="title-xl">Les cours <em>en ligne</em></h1>
-    <p class="lede">Des vidéos complètes, à regarder ici à votre rythme. Chaque cours est à <?= e(prix_affiche($unite)) ?>, et plusieurs cours réunis coûtent moins cher.</p>
-    <?php $tous = array_keys(catalogue()['cours']); $enLigne = array_sum(array_map('duree', $tous)); ?>
-    <dl class="durees"><div><dt>La formation complète, à terme</dt><dd><?= e(ucfirst(duree_totale($tous))) ?></dd></div><div><dt>Nombre de cours prévus</dt><dd><?= count($tous) ?></dd></div>
-      <?php if ($enLigne): ?><div><dt>Déjà en ligne</dt><dd><?= e(duree_affichee($enLigne)) ?></dd></div><?php endif ?></dl></div>
+    <p class="lede">Des vidéos complètes, à regarder ici à votre rythme. Chaque cours est à <?= e(prix_affiche($unite)) ?>.</p></div>
   <section class="lots"><h2 class="sr-only">Plusieurs cours réunis</h2><?php
     $lot('pack', 'lot--noir'); $lot('essentiel'); $lot('trouver-son-profil');
     $famille('Tout sur un profil', $f['profil']['resume'], $compte('profil-1'), prix_affiche(tarif('profil-1')), 'Choisir un profil', $profils);

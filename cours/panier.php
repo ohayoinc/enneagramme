@@ -38,7 +38,7 @@ page('Votre panier', function () use ($articles, $message) { ?>
   <?php else: ?>
   <div class="caisse">
     <ul><?php foreach ($articles as $id): $p = produit($id); ?>
-      <li><div><h2><?= e($p['titre']) ?></h2><p><?= e($p['resume'] ?? '') ?></p><p class="duree"><?= e(ucfirst(duree_totale(cours_du_produit($id)))) ?><?= ($p['cours'] ?? null) === 'tous' ? ' à terme' : '' ?></p></div><b><?= e(prix_affiche(prix($id))) ?></b>
+      <li><div><h2><?= e($p['titre']) ?></h2><p><?= e($p['resume'] ?? '') ?></p><?php if (($p['cours'] ?? null) !== 'tous'): ?><p class="duree"><?= e(ucfirst(duree_totale(cours_du_produit($id)))) ?></p><?php endif ?></div><b><?= e(prix_affiche(prix($id))) ?></b>
         <form action="/cours/panier.php" method="post"><input type="hidden" name="action" value="retirer"><input type="hidden" name="produit" value="<?= e($id) ?>">
           <button class="out" aria-label="Retirer : <?= e($p['titre']) ?>">Retirer</button></form></li>
     <?php endforeach ?></ul>
