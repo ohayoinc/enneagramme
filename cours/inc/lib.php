@@ -339,7 +339,10 @@ function pourcent(?array $a): int { return !$a ? 0 : ($a['termine'] ? 100 : intd
 
 function barre(int $pourcent, string $nom): void { ?><span class="barre" role="progressbar" aria-label="<?= e($nom) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $pourcent ?>"><span style="width:<?= $pourcent ?>%"></span></span><?php }
 
-/** Boutons de messagerie : seulement ceux renseignés dans cours-config.php, avec le nom du cours déjà écrit. */
+/** Page Facebook Ennéagramme (numéro public), pour le bouton Messenger. */
+const PAGE_FACEBOOK = '1480261718497294';
+
+/** Boutons de messagerie : Messenger, et ceux renseignés dans cours-config.php, avec le nom du cours déjà écrit. */
 function messageries(string $cours = ''): void {
     $titre = catalogue()['cours'][$cours]['titre'] ?? '';
     $texte = rawurlencode('Bonjour Benjamin, ' . ($titre ? "j'ai une question sur le cours « $titre » : " : "j'ai une question : "));
@@ -348,16 +351,16 @@ function messageries(string $cours = ''): void {
     $liens = array_filter([
         'WhatsApp' => $numero ? 'https://wa.me/' . $numero . "?text=$texte" : '',
         'Telegram' => $pseudo ? "https://t.me/$pseudo?text=$texte" : '',
-    ]);
-    if (!$liens) { return; } ?>
+        'Messenger' => 'https://m.me/' . PAGE_FACEBOOK,
+    ]); ?>
 <p class="messageries"><span>Ou par messagerie :</span><?php foreach ($liens as $nom => $lien): ?> <a class="petit" href="<?= e($lien) ?>" target="_blank" rel="noopener noreferrer"><?= $nom ?></a><?php endforeach ?></p>
 <?php }
 
-/** Bloc « écrire à Benjamin », présent sur toutes les pages de l'espace. */
+/** Bloc « M'écrire », présent sur toutes les pages de l'espace. */
 function bloc_contact(string $cours = ''): void { ?>
 <section class="ecrire"><img src="/images/photos/portrait-benjamin.webp" alt="" width="640" height="800" loading="lazy">
   <div><h2>Une question ? <em>Écrivez-moi.</em></h2><p>Votre message m'arrive directement, et je vous réponds le plus rapidement possible.</p><?php messageries($cours) ?></div>
-  <a class="pill pill--ink" href="/cours/contact.php<?= $cours ? '?cours=' . e($cours) : '' ?>">Écrire à Benjamin</a></section>
+  <a class="pill pill--ink" href="/cours/contact.php<?= $cours ? '?cours=' . e($cours) : '' ?>">M'écrire</a></section>
 <?php }
 
 /* ───────── Connexion ───────── */

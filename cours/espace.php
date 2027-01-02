@@ -15,7 +15,7 @@ page('Mes cours', function () use ($ouverts, $avancees) {
     $autres = array_slice(array_filter($autres, 'est_pret', ARRAY_FILTER_USE_KEY) + $autres, 0, 9, true); ?>
 <div class="wrap">
   <div class="hello"><h1 class="title-xl">Mes <em>cours</em></h1>
-    <form action="/cours/deconnexion.php" method="post"><a class="out" href="/cours/contact.php">Écrire à Benjamin</a> <button class="out">Me déconnecter</button></form></div>
+    <form action="/cours/deconnexion.php" method="post"><a class="out" href="/cours/contact.php">M'écrire</a> <button class="out">Me déconnecter</button></form></div>
   <?php
   $pct = array_map(fn($id) => pourcent($avancees[$id] ?? null), array_combine(array_keys($prets), array_keys($prets)));
   $finis = count(array_filter($pct, fn($p) => $p === 100));
