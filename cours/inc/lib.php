@@ -486,7 +486,7 @@ $adresse = 'https://enneagramme.co/cours/' . ($c ? '?cours=' . rawurlencode($_GE
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202701020300">
-<link rel="stylesheet" href="/assets/cours.css?v=12">
+<link rel="stylesheet" href="/assets/cours.css?v=13">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>

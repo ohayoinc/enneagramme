@@ -196,3 +196,5 @@ header nav .sac{gap:.35rem}
 .soon .art img{width:100%;height:100%;display:block;object-fit:cover;border-radius:0}.soon .art:has(img){opacity:1}
 @media(max-width:600px){.pli summary{flex-wrap:wrap;gap:.2rem 1rem}.pli summary span{flex:1 1 100%}.pli summary small{display:flex;flex:1;justify-content:space-between}}
 .prix{white-space:nowrap}.prix s{margin-left:.35rem;font-size:.95rem;font-weight:400;color:var(--muted)}.lot--noir .prix s{color:#cfcfcc}
+/* Panier et espace dans le menu : menu déroulant plus tôt que sur le reste du site. */
+@media(min-width:768px) and (max-width:1099px){header nav>.hidden.md\:flex,header nav>div:last-of-type>a[href^="mailto:"]{display:none!important}header nav #burger{display:flex!important}}
