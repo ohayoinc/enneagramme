@@ -830,3 +830,6 @@ main .grid-cols-12 > * { min-width: 0; overflow-wrap: anywhere; }
   .cal-row__price { font-size: 14px; }
 }
 .pill--soon { cursor: default; color: var(--muted) !important; border-color: var(--line) !important; }
+/* Menu avec « Cours » : plus serré sur petit ordinateur, menu déroulant sur tablette. */
+@media(min-width:960px) and (max-width:1180px){header nav>div:first-of-type{gap:1.15rem!important}header nav>div:first-of-type a{font-size:13px!important;white-space:nowrap}}
+@media(min-width:768px) and (max-width:959px){header nav>div:first-of-type,header nav>div:last-of-type>a[href^="mailto:"]{display:none!important}header nav #burger{display:flex!important}}
