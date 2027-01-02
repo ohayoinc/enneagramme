@@ -1,2 +1,5 @@
 Options -Indexes
 DirectoryIndex index.php
+<Files "*.md">
+Require all denied
+</Files>
