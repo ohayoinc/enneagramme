@@ -159,6 +159,7 @@ def parcours(d):
         c, h = signe({"type": "charge.refunded", "data": {"object": {"refunded": complet, "payment_intent": s["payment_intent"]}}}); visiteur.va("/cours/webhook.php", c, h)
         verifie("remboursement " + ("complet : accès fermé" if complet else "partiel : accès gardé"), ("<iframe" in a.va("/cours/lecture.php?cours=" + COURS)[2]) != complet)
     visiteur.va("/cours/merci.php?session_id=" + s["id"])
+    vide = a.va("/cours/espace.php")[2]; verifie("espace vide : une phrase et un lien", "pas encore de cours" in vide and "Voir les cours" in vide)
     verifie("un remboursement ne se rouvre pas", a.va("/cours/lecture.php?cours=" + COURS)[1].endswith("espace.php"))
 
     tous = {c: "v-" + c for c in json.load(open(RACINE + "/donnees/cours.json"))["cours"]}

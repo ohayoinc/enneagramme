@@ -193,3 +193,4 @@ header nav .sac{gap:.35rem}
 .play:not(.play--centre) i{background:#fff}.play:not(.play--centre) svg{fill:#000}
 .duree{margin-top:.25rem;font-size:14px;color:var(--muted)}
 .durees{display:flex;flex-wrap:wrap;gap:1.4rem 3.5rem;margin:2.2rem 0 0}.durees div{display:flex;flex-direction:column-reverse}.durees dd{margin:0;font-size:clamp(1.7rem,3vw,2.3rem);font-weight:500;letter-spacing:-.035em;line-height:1.15}.durees dt{margin-top:.3rem;font-size:14px;color:var(--muted)}
+.vide{margin-top:2.2rem}.vide .pill{margin-top:1.4rem}
