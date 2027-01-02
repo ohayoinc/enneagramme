@@ -86,4 +86,5 @@ page('Les cours en ligne', function () use ($univers, $bouton, $lot, $famille, $
   <?php endforeach; endforeach ?></section>
   <p class="cap fin">Prix en dollars canadiens, taxes en sus.</p>
 </div>
-<?php }, true, "Cours vidéo sur l'Ennéagramme par Benjamin Ali Aboudou, à regarder en ligne à votre rythme.");
+<?php }, true, "Des cours d'Ennéagramme en vidéo, en français, avec Benjamin Ali Aboudou, formateur certifié : les bases, les neuf profils, le couple et le travail, à votre rythme.",
+    "Cours d'Ennéagramme en ligne, en vidéo");

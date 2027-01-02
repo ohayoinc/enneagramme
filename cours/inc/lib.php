@@ -441,7 +441,7 @@ function titre_cours(array $c): string {
     return $fin !== '' && str_ends_with($c['titre'], $fin) ? e(substr($c['titre'], 0, -strlen($fin))) . '<em>' . e($fin) . '</em>' : e($c['titre']);
 }
 
-function page(string $titre, callable $contenu, bool $publique = false, string $description = ''): void {
+function page(string $titre, callable $contenu, bool $publique = false, string $description = '', string $titreGoogle = '', array $donnees = []): void {
     $nbPanier = count(panier());
     $lienEspace = client_connecte() ? '/cours/espace.php' : '/cours/connexion.php';
     header('Content-Type: text/html; charset=utf-8');
@@ -450,19 +450,22 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e($titre) ?> | Enneagramme.co</title>
+<title><?= e($titreGoogle ?: $titre) ?> | Enneagramme.co</title>
 <?php if ($description): ?><meta name="description" content="<?= e($description) ?>">
 <?php endif; if (!$publique || config('apercu')): ?><meta name="robots" content="noindex, nofollow">
 <?php endif; if ($publique): $c = is_string($_GET['cours'] ?? null) ? catalogue()['cours'][$_GET['cours']] ?? null : null;
-$image = $c['image'] ?? '/images/cours/cours-1-miniature-2.jpg'; // image de partage ?>
+$image = $c['image'] ?? '/images/cours/cours-1-miniature-2.jpg'; // image de partage
+$adresse = 'https://enneagramme.co/cours/' . ($c ? '?cours=' . rawurlencode($_GET['cours']) : ''); ?>
+<link rel="canonical" href="<?= e($adresse) ?>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($titre) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
-<meta property="og:url" content="https://enneagramme.co/cours/<?= $c ? '?cours=' . e($_GET['cours']) : '' ?>">
+<meta property="og:url" content="<?= e($adresse) ?>">
 <meta property="og:image" content="https://enneagramme.co<?= e($image) ?>">
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<?php endif ?>
+<?php if ($donnees): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org'] + $donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
+<?php endif; endif ?>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">

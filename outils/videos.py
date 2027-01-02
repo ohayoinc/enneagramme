@@ -19,8 +19,9 @@ dans images/videos/ (ID-640.webp et ID-1280.webp, 16:9) puis relancer ce script.
 import json
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from calendrier import FLECHE, SITE, ariane, e, gabarit, tete  # noqa: E402
@@ -43,6 +44,11 @@ def duree_texte(d):
     return f"{max(minutes, 1)} min"
 
 
+def date_iso(jour):
+    """Google demande une heure et un fuseau : minuit, heure de Montréal."""
+    return datetime.fromisoformat(jour).replace(tzinfo=ZoneInfo("America/Montreal")).isoformat()
+
+
 def jsonld_video(v, page_url):
     """VideoObject : seulement si la date de publication est connue (champ obligatoire pour Google)."""
     if not v.get("date"):
@@ -53,7 +59,7 @@ def jsonld_video(v, page_url):
         "name": v["titre"],
         "description": v.get("description") or v["titre"],
         "thumbnailUrl": [f"{SITE}/images/videos/{v['id']}-1280.webp"],
-        "uploadDate": v["date"],
+        "uploadDate": date_iso(v["date"]),
         "duration": duree_iso(v["duree"]),
         "embedUrl": f"https://www.youtube.com/embed/{v['id']}",
         "url": f"https://www.youtube.com/watch?v={v['id']}",

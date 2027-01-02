@@ -84,6 +84,9 @@ def parcours(d):
     verifie("page de tous les cours", liste.count('class="carte"') == 6 and len(re.findall(r"<li[ >]", liste)) == 272 and liste.count("Ajouter au panier</button>") == 1)
     verifie("cercles réguliers seulement", 'data-style="champ"' not in liste and 'data-style="cercles"' in liste)
     verifie("page de vente avec son prix", "0,99\u00a0$" in visiteur.va("/cours/?cours=" + COURS)[2])
+    vente = visiteur.va("/cours/?cours=" + COURS)[2]; fiche = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', vente, re.S)[1])
+    verifie("pour Google : adresse officielle, titre et cours décrit", f'<link rel="canonical" href="https://enneagramme.co/cours/?cours={COURS}">' in vente and '<link rel="canonical" href="https://enneagramme.co/cours/">' in liste
+        and "<title>Cours d&#039;Ennéagramme en ligne" in liste and fiche["@type"] == "Course" and fiche["offers"]["price"] == "0.99" and "canonical" not in visiteur.va("/cours/panier.php")[2])
     verifie("espace fermé sans connexion", visiteur.va("/cours/espace.php")[1].endswith("connexion.php"))
     verifie("vidéo fermée sans connexion", visiteur.va("/cours/lecture.php?cours=" + COURS)[1].endswith("connexion.php"))
     verifie("conditions obligatoires", "info=conditions" in (ajoute(visiteur), visiteur.va("/cours/acheter.php", {"x": "1"}))[1][1])

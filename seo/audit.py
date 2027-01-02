@@ -78,6 +78,14 @@ def sitemap_pages():
     return out
 
 
+def existe(adresse):
+    """Le fichier servi pour cette adresse existe-t-il ? Un dossier sert index.html ou index.php (/cours/)."""
+    chemin = os.path.join(ROOT, adresse.split("?")[0])
+    if os.path.isdir(chemin):
+        return any(os.path.exists(os.path.join(chemin, i)) for i in ("index.html", "index.php"))
+    return os.path.exists(chemin)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--markdown", help="écrire le rapport en Markdown dans ce fichier")
@@ -100,10 +108,7 @@ def main():
             target = href.split("#")[0].split("?")[0]
             if not target or re.match(r"^(https?:|mailto:|tel:|javascript:|//)", target):
                 continue
-            target = target.lstrip("/") or "index.html"
-            if target.endswith("/"):
-                target += "index.html"
-            if not os.path.exists(os.path.join(ROOT, target)):
+            if not existe(target.lstrip("/")):
                 errors[page].append(f"lien interne cassé : `{href}`")
 
         if not indexable:
@@ -151,7 +156,7 @@ def main():
             for pg in ps:
                 warnings[pg].append(f"description dupliquée avec {', '.join(x for x in ps if x != pg)}")
     for path in sorted(in_sitemap):
-        if not os.path.exists(os.path.join(ROOT, path)):
+        if not existe(path):
             errors["sitemap.xml"].append(f"URL vers un fichier inexistant : `{path}`")
 
     n_err = sum(len(v) for v in errors.values())

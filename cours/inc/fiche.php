@@ -10,6 +10,15 @@ $offres = array_filter($offres);
 $client = client_connecte();
 $possede = $client && in_array($id, cours_du_client((int) $client['id']), true);
 
+// Description du cours pour Google (schema.org)
+$adresse = 'https://enneagramme.co/cours/?cours=' . rawurlencode($id);
+$donnees = ['@type' => 'Course', 'name' => $c['titre'], 'description' => $c['accroche'], 'url' => $adresse, 'inLanguage' => 'fr',
+    'image' => 'https://enneagramme.co' . $c['image'],
+    'provider' => ['@type' => 'Organization', 'name' => 'Enneagramme.co', 'url' => 'https://enneagramme.co/'],
+    'hasCourseInstance' => ['@type' => 'CourseInstance', 'courseMode' => 'Online', 'instructor' => ['@type' => 'Person', 'name' => 'Benjamin Ali Aboudou', 'url' => 'https://enneagramme.co/a-propos.html']]
+        + (duree($id) ? ['courseWorkload' => 'PT' . (int) round(duree($id) / 60) . 'M'] : [])]
+    + (prix($id) ? ['offers' => ['@type' => 'Offer', 'category' => 'Paid', 'price' => number_format(prix($id) / 100, 2, '.', ''), 'priceCurrency' => 'CAD', 'availability' => 'https://schema.org/InStock', 'url' => $adresse]] : []);
+
 page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
 <section class="wrap lhero">
   <div>
@@ -65,5 +74,5 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
     <?php if ($offres && !$possede): ?><div class="end__actions"><a class="pill pill--ink" href="#acheter">Acheter</a></div><?php endif ?>
   </div>
 </section>
-<?php }, true, $c['accroche']);
+<?php }, true, $c['accroche'], $c['titre'] . ' Cours en vidéo', $donnees);
 }
