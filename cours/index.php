@@ -22,7 +22,7 @@ foreach (catalogue()['cours'] as $id => $c) { $univers[$c['univers']][$c['serie'
 /** Bouton selon l'état : ajouter, déjà au panier, déjà acheté, pas encore en vente. */
 $bouton = function (string $id, string $titre) use ($panier, $ouverts) {
     $acquis = ($ouverts && !array_diff(cours_du_produit($id), $ouverts)) && ((produit($id)['cours'] ?? null) !== 'tous' || in_array('*', $ouverts, true));
-    if ($acquis) { ?><a class="lien" href="/cours/espace.php">Dans mes cours</a><?php return; }
+    if ($acquis) { ?><a class="lien" href="/cours/espace.php">Dans vos cours</a><?php return; }
     if (prix($id) === 0) { ?><span class="muet"><?= e(a_venir($id)) ?></span><?php return; }
     if (in_array($id, $panier, true)) { ?><a class="lien" href="/cours/panier.php">Dans votre panier</a><?php return; } ?>
     <form action="/cours/panier.php" method="post"><input type="hidden" name="action" value="ajouter"><input type="hidden" name="produit" value="<?= e($id) ?>">

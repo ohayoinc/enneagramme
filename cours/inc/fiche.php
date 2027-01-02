@@ -17,7 +17,7 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
     <h1 class="title-xl"><?= titre_cours($c) ?></h1>
     <p class="lede"><?= e($c['accroche']) ?></p>
     <?php if ($possede): ?>
-    <div class="buy"><a class="pill pill--ink" href="/cours/espace.php">Retrouver mes cours</a></div>
+    <div class="buy"><a class="pill pill--ink" href="/cours/espace.php">Retrouver vos cours</a></div>
     <?php elseif (!$offres): ?>
     <p class="price buy"><b><?= e(a_venir($id)) ?></b></p>
     <?php else: ?>

@@ -36,9 +36,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 } elseif (client_connecte()) { aller('/cours/espace.php'); }
 
 $achat = $_GET['achat'] ?? '';
-page('Retrouver mes cours', function () use ($etape, $adresse, $erreur, $achat) { ?>
+page('Retrouver vos cours', function () use ($etape, $adresse, $erreur, $achat) { ?>
 <div class="door"><div>
-  <h1>Retrouver <em>mes cours</em></h1>
+  <h1>Retrouver <em>vos cours</em></h1>
   <?php if ($etape === 'code'): ?>
   <p>Si un achat a été fait avec <b><?= e($adresse) ?></b>, un code vient d'y être envoyé. Regardez aussi dans vos courriels indésirables.</p>
   <?php elseif ($achat === 'ok'): ?>
@@ -53,10 +53,10 @@ page('Retrouver mes cours', function () use ($etape, $adresse, $erreur, $achat) 
   <?php if ($etape === 'code'): ?>
     <input type="hidden" name="courriel" value="<?= e($adresse) ?>">
     <label for="code">Votre code</label><input id="code" name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required autofocus>
-    <button class="pill pill--ink">Ouvrir mon espace</button>
+    <button class="pill pill--ink">Se connecter</button>
   <?php else: ?>
     <label for="courriel">Votre courriel</label><input id="courriel" name="courriel" type="email" autocomplete="email" required value="<?= e($adresse) ?>">
-    <button class="pill pill--ink">Recevoir mon code</button>
+    <button class="pill pill--ink">Recevoir un code</button>
   <?php endif ?>
   </form>
   <?php if ($etape === 'code'): ?><a class="alt" href="/cours/connexion.php">Demander un autre code</a><?php endif ?>

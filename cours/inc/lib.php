@@ -301,7 +301,7 @@ function enregistrer_achat(array $s): ?int {
     if ($nouveaux) {
         courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
             . '</ul><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
-            . e(adresse_site()) . '/cours/connexion.php">Retrouver mes cours</a></p>');
+            . e(adresse_site()) . '/cours/connexion.php">Retrouver vos cours</a></p>');
     }
     return $client;
 }

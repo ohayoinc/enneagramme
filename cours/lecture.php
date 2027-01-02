@@ -21,10 +21,10 @@ $suivant = $miens[array_search($id, $miens, true) + 1] ?? null;
 page($c['titre'], function () use ($id, $c, $video, $avancee, $note, $suivant) {
     $pct = pourcent($avancee); $fini = (bool) ($avancee['termine'] ?? false); $lien = lien_video($video); ?>
 <div class="wrap watch" data-cours="<?= e($id) ?>" data-tranches="<?= (int) ($avancee['tranches'] ?? 0) ?>" data-position="<?= $fini ? 0 : (int) ($avancee['position'] ?? 0) ?>">
-  <a class="out" href="/cours/espace.php">Retour à mes cours</a>
+  <a class="out" href="/cours/espace.php">Retour à vos cours</a>
   <div class="screen screen--video"><iframe id="lecteur" data-src="<?= e($lien) ?>" title="<?= e($c['titre']) ?>" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <noscript><iframe src="<?= e($lien) ?>" title="<?= e($c['titre']) ?>" allowfullscreen></iframe></noscript>
-    <?php if (!empty($c['image'])): ?><button class="depart" id="depart" type="button" aria-label="Lancer la vidéo" hidden><img src="<?= e($c['image']) ?>" alt="" width="1280" height="720"><span class="play"><?= ICONE_LECTURE ?></span></button><?php endif ?></div>
+    <?php if (!empty($c['image'])): ?><button class="depart" id="depart" type="button" hidden><img src="<?= e($c['image']) ?>" alt="" width="1280" height="720"><span class="lancer"><?= ICONE_LECTURE ?>Lancer la vidéo</span></button><?php endif ?></div>
   <div class="suivi"><?php barre($pct, 'Part du cours regardée') ?>
     <p id="etat" aria-live="polite"><?= $fini ? 'Terminé' : "$pct % vu" ?></p>
     <form action="/cours/avancee.php" method="post"><input type="hidden" name="cours" value="<?= e($id) ?>"><input type="hidden" name="action" value="termine"><input type="hidden" name="valeur" value="<?= $fini ? 0 : 1 ?>">
