@@ -453,6 +453,15 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <title><?= e($titre) ?> | Enneagramme.co</title>
 <?php if ($description): ?><meta name="description" content="<?= e($description) ?>">
 <?php endif; if (!$publique || config('apercu')): ?><meta name="robots" content="noindex, nofollow">
+<?php endif; if ($publique): $c = is_string($_GET['cours'] ?? null) ? catalogue()['cours'][$_GET['cours']] ?? null : null;
+$image = $c['image'] ?? '/images/cours/cours-1-miniature-2.jpg'; // image de partage ?>
+<meta property="og:type" content="website">
+<meta property="og:title" content="<?= e($titre) ?>">
+<meta property="og:description" content="<?= e($description) ?>">
+<meta property="og:url" content="https://enneagramme.co/cours/<?= $c ? '?cours=' . e($_GET['cours']) : '' ?>">
+<meta property="og:image" content="https://enneagramme.co<?= e($image) ?>">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
 <?php endif ?>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
