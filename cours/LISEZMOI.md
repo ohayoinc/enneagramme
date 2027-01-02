@@ -22,6 +22,8 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
 - Un bundle ne se vend que lorsque toutes ses vidéos sont prêtes, sauf la bibliothèque.
 - Dates annoncées : `"parutions": { "Les fondations": "2027-01" }` dans `cours.json`, par série et par mois. Un bundle affiche
   le mois de sa dernière vidéo manquante. Sans date, ou si elle est passée, la page dit seulement « À venir ».
+- Taxes : `taxes` dans `cours.json`, par lieu choisi dans le panier. Une liste vide = aucune taxe. Les taux se créent
+  tout seuls chez Stripe. Le lieu, l'adresse de facturation et les taxes de chaque achat sont gardés dans la base.
 - Le panier retire de lui-même ce qui est déjà acheté ou compris dans un autre article.
 - Vidéo d'un cours : son identifiant Bunny, `"video": "…"` dans `cours.json`. Absent, le cours est « À venir ».
 - Clés : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.

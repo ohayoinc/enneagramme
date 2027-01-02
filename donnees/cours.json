@@ -1,5 +1,16 @@
 {
   "prix_cours": 99,
+  "taxes": {
+    "QC": {"nom": "Québec", "taux": [["TPS", 5], ["TVQ", 9.975]]},
+    "FR": {"nom": "France", "taux": []},
+    "ON": {"nom": "Ontario", "taux": [["TVH", 13]]},
+    "NB": {"nom": "Nouveau-Brunswick", "taux": [["TVH", 15]]},
+    "NS": {"nom": "Nouvelle-Écosse", "taux": [["TVH", 14]]},
+    "PE": {"nom": "Île-du-Prince-Édouard", "taux": [["TVH", 15]]},
+    "NL": {"nom": "Terre-Neuve-et-Labrador", "taux": [["TVH", 15]]},
+    "CA": {"nom": "Autre province ou territoire du Canada", "taux": [["TPS", 5]]},
+    "XX": {"nom": "Autre pays", "taux": []}
+  },
   "parutions": {
     "Les fondations": "2027-01",
     "La carte d'ensemble": "2027-02",

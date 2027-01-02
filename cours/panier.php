@@ -23,6 +23,7 @@ $messages = [
     'deja' => 'Ce cours est déjà dans votre espace ou compris dans votre panier.',
     'compris' => 'Les cours compris dans ce nouvel article ont été retirés, pour ne pas les payer deux fois.',
     'conditions' => 'Cochez la case pour continuer vers le paiement.',
+    'lieu' => 'Choisissez où vous habitez, pour calculer les taxes.',
     'paiement' => "Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant, ou écrivez à benjamin@enneagramme.co.",
 ];
 $info = $_GET['info'] ?? '';
@@ -43,6 +44,13 @@ page('Votre panier', function () use ($articles, $message) { ?>
     <?php endforeach ?></ul>
     <form class="total" id="payer" action="/cours/acheter.php" method="post">
       <p class="somme"><span>Total avant taxes</span><b><?= e(prix_affiche(array_sum(array_map('prix', $articles)))) ?></b></p>
+      <?php $net = array_sum(array_map('prix', $articles)); if (!config('stripe_taxes')): ?>
+      <label class="lieu" for="lieu">Où habitez-vous ?</label>
+      <select id="lieu" name="lieu" required><option value="">Choisir</option>
+        <?php foreach (catalogue()['taxes'] as $code => $l): $t = taxes($articles, $code); ?><option value="<?= e($code) ?>" data-taxes="<?= e(prix_affiche($t)) ?>" data-total="<?= e(prix_affiche($net + $t)) ?>" data-noms="<?= e(implode(' et ', array_column($l['taux'], 0))) ?>"><?= e($l['nom']) ?></option>
+        <?php endforeach ?></select>
+      <div id="avec-taxes" aria-live="polite" hidden><p class="somme petite"><span id="noms"></span><b id="taxes"></b></p><p class="somme"><span>Total à payer</span><b id="total"></b></p></div>
+      <?php else: ?><input type="hidden" name="lieu" value="XX"><?php endif ?>
       <p class="cap">En dollars canadiens.</p>
       <label class="accord"><input type="checkbox" name="conditions" value="1" required>
         <span>J'accepte les <a href="/cgv.html" target="_blank" rel="noopener">conditions de vente</a>. Je demande l'accès immédiat aux vidéos et je renonce à mon droit de rétractation dès que j'y ai accès.</span></label>
@@ -50,6 +58,17 @@ page('Votre panier', function () use ($articles, $message) { ?>
       <a class="out" href="/cours/">Continuer à choisir</a>
     </form>
   </div>
+  <?php if (!config('stripe_taxes')): ?><script>
+  (function () {
+    var s = document.getElementById('lieu'), voir = function (id, t) { document.getElementById(id).textContent = t; };
+    function maj() {
+      var o = s.options[s.selectedIndex].dataset;
+      document.getElementById('avec-taxes').hidden = !s.value;
+      if (s.value) { voir('noms', o.noms || 'Taxes'); voir('taxes', o.taxes); voir('total', o.total); }
+    }
+    s.addEventListener('change', maj); maj();
+  })();
+  </script><?php endif ?>
   <?php endif ?>
 </div>
 <?php });

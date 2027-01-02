@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, FAUX = "http://127.0.0.1:8190", "http://127.0.0.1:8191"
 COURS, SECRET = "quest-ce-que-lenneagramme", "whsec_test"
-sessions, courriels = {}, []
+sessions, courriels, taux = {}, [], []
 
 class Faux(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -19,7 +19,9 @@ class Faux(BaseHTTPRequestHandler):
     def do_POST(self):
         corps = self.rfile.read(int(self.headers["Content-Length"])).decode()
         if "smtp" in self.path: courriels.append(json.loads(corps)); return self.rep({"messageId": "1"}, 201)
-        p = dict(up.parse_qsl(corps)); i = f"cs_test_{len(sessions) + 1:06d}"
+        p = dict(up.parse_qsl(corps))
+        if "tax_rates" in self.path: taux.append(p); return self.rep({"id": f"txr_{len(taux)}"} if p["inclusive"] == "false" else {})
+        i = f"cs_test_{len(sessions) + 1:06d}"
         sessions[i] = {"id": i, "url": f"{FAUX}/payer/{i}", "payment_status": "unpaid", "payment_intent": "pi_" + i, "params": p,
             "amount_total": sum(int(v) for k, v in p.items() if k.endswith("[unit_amount]")), "client_reference_id": p["client_reference_id"],
             "metadata": {k[9:-1]: v for k, v in p.items() if k.startswith("metadata[")}, "customer_details": {"email": None}}
@@ -57,7 +59,7 @@ def ajoute(nav, produit=COURS, action="ajouter", **k): return nav.va("/cours/pan
 
 def achete(nav, adresse, *produits):
     for p in produits or (COURS,): ajoute(nav, p)
-    _, lien, _ = nav.va("/cours/acheter.php", {"conditions": "1"})
+    _, lien, _ = nav.va("/cours/acheter.php", {"conditions": "1", "lieu": "QC"})
     s = sessions[lien.rsplit("/", 1)[-1]]; s["payment_status"] = "paid"; s["customer_details"]["email"] = adresse
     return s
 
@@ -84,11 +86,16 @@ def parcours(d):
     verifie("espace fermé sans connexion", visiteur.va("/cours/espace.php")[1].endswith("connexion.php"))
     verifie("vidéo fermée sans connexion", visiteur.va("/cours/lecture.php?cours=" + COURS)[1].endswith("connexion.php"))
     verifie("conditions obligatoires", "info=conditions" in (ajoute(visiteur), visiteur.va("/cours/acheter.php", {"x": "1"}))[1][1])
+    verifie("lieu obligatoire, et connu", all("info=lieu" in visiteur.va("/cours/acheter.php", {"conditions": "1"} | l)[1] for l in ({}, {"lieu": "ZZ"})))
+    verifie("taxes affichées : 0,05 $ et 0,10 $ au Québec", re.search(r'value="QC" data-taxes="0,15\s\$" data-total="1,14\s\$"', visiteur.va("/cours/panier.php")[2]) is not None)
+    verifie("France : aucune taxe", not any("tax_rates" in k for k in (visiteur.va("/cours/acheter.php", {"conditions": "1", "lieu": "FR"}), list(sessions.values())[-1])[1]["params"]) and not taux)
     verifie("produit sans prix refusé", ajoute(visiteur, "pack")[0] == 404 and ajoute(visiteur, "le-symbole")[0] == 404)
     verifie("panier vide : pas de paiement", Navigateur().va("/cours/acheter.php", {"conditions": "1"})[1].endswith("panier.php"))
     verifie("formulaire venu d'un autre site refusé", visiteur.va("/cours/acheter.php", {"conditions": "1"}, {"Origin": "https://ailleurs.test"})[0] == 405)
     a = Navigateur(); s = achete(a, "Anne@Exemple.test")
     verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad")
+    verifie("Québec : TPS 5 % et TVQ 9,975 %, créées une seule fois", [(t["display_name"], t["percentage"]) for t in taux] == [("TPS", "5"), ("TVQ", "9.975")]
+        and [s["params"].get(f"line_items[0][tax_rates][{i}]") for i in (0, 1)] == ["txr_1", "txr_2"] and (achete(Navigateur(), "x@exemple.test"), len(taux))[1] == 2)
     s["payment_status"] = "unpaid"
     verifie("paiement non confirmé : pas d'accès", "achat=attente" in a.va("/cours/merci.php?session_id=" + s["id"])[1])
     s["payment_status"] = "paid"
