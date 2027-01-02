@@ -29,6 +29,15 @@ $bouton = function (string $id, string $titre) use ($panier, $ouverts) {
       <button class="petit" aria-label="Ajouter au panier : <?= e($titre) ?>">Ajouter au panier</button></form><?php
 };
 
+/** Dernier cours sorti, mis en avant en haut de page : « sortie » (2027-01-01) dans cours.json, puis le numéro. */
+$dernier = null;
+foreach (catalogue()['cours'] as $id => $c) {
+    if (!est_pret($id) || empty($c['image']) || empty($c['idees'])) { continue; }
+    $rang = [$c['sortie'] ?? '', (int) $c['numero']];
+    if ($dernier === null || $rang > $dernier[0]) { $dernier = [$rang, $id]; }
+}
+$dernier = $dernier[1] ?? null;
+
 /** Carte d'un bundle. */
 $lot = function (string $id, string $classe = '') use ($bouton) {
     $p = produit($id); $cours = cours_du_produit($id); $tous = ($p['cours'] ?? null) === 'tous';
@@ -54,12 +63,20 @@ for ($a = 1; $a <= 9; $a++) {
     for ($b = $a; $b <= 9; $b++) { $duos["duo-$a-$b"] = "Profil $a et profil $b"; }
 }
 
-page('Les cours en ligne', function () use ($univers, $bouton, $lot, $famille, $profils, $duos) {
+page('Les cours en ligne', function () use ($univers, $dernier, $bouton, $lot, $famille, $profils, $duos) {
     $f = catalogue()['familles']; $unite = catalogue()['prix_cours'];
     $compte = fn(string $id) => count($c = cours_du_produit($id)) . ' vidéos · ' . duree_totale($c); ?>
 <div class="wrap">
-  <div class="tete"><h1 class="title-xl">Les cours <em>en ligne</em></h1>
-    <p class="lede">Des vidéos complètes, à regarder ici à votre rythme. Chaque cours est à <?= e(prix_affiche($unite)) ?>.</p></div>
+  <div class="tete<?= $dernier ? ' tete--deux' : '' ?>"><div><h1 class="title-xl">Les cours <em>en ligne</em></h1>
+    <p class="lede intro">L'Ennéagramme pour comprendre, pas à pas, ce qui nous anime au quotidien, simplement et sans raccourcis.</p>
+    <p class="lede">Chaque cours prend le temps d'explorer un seul sujet, avec des mots simples et des exemples de tous les jours. Vous le regardez ici, à votre rythme, et vous y revenez quand vous voulez.</p>
+    <p class="lede">Chaque cours est à <?= e(prix_affiche($unite)) ?>.</p></div>
+    <?php if ($dernier): $c = catalogue()['cours'][$dernier]; $lien = '/cours/?cours=' . rawurlencode($dernier); ?>
+    <section class="dernier carte" aria-labelledby="dernier"><p class="eyebrow">Le dernier cours</p>
+      <a class="art" href="<?= e($lien) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e($c['image']) ?>" alt="" width="1280" height="720"></a>
+      <h2 id="dernier"><a href="<?= e($lien) ?>"><?= e($c['titre']) ?></a></h2><?php if ($d = duree($dernier)): ?><p class="duree"><?= e(duree_affichee($d)) ?></p><?php endif ?>
+      <div class="bas"><?= prix_html($dernier) ?><?php $bouton($dernier, $c['titre']) ?></div></section>
+    <?php endif ?></div>
   <section class="lots"><h2 class="sr-only">Plusieurs cours réunis</h2><?php
     $lot('pack', 'lot--noir'); $lot('essentiel'); $lot('trouver-son-profil');
     $famille('Tout sur un profil', $f['profil']['resume'], $compte('profil-1'), 'profil-1', 'Choisir un profil', $profils);

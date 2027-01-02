@@ -81,7 +81,8 @@ def dates():
 def parcours(d):
     visiteur = Navigateur()
     liste = visiteur.va("/cours/")[2]
-    verifie("page de tous les cours", liste.count('class="carte"') == 6 and len(re.findall(r"<li[ >]", liste)) == 272 and liste.count("Ajouter au panier</button>") == 1)
+    verifie("page de tous les cours", liste.count('class="carte"') == 6 and len(re.findall(r"<li[ >]", liste)) == 272 and liste.count("Ajouter au panier</button>") == 2)
+    verifie("dernier cours en avant, avec son bouton d'achat", 'class="dernier carte"' in liste and liste.index('class="dernier carte"') < liste.index("Ajouter au panier</button>") < liste.index('class="lot'))
     verifie("cercles réguliers seulement", 'data-style="champ"' not in liste and 'data-style="cercles"' in liste)
     verifie("page de vente avec son prix", "0,99\u00a0$" in visiteur.va("/cours/?cours=" + COURS)[2])
     vente = visiteur.va("/cours/?cours=" + COURS)[2]; fiche = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', vente, re.S)[1])
