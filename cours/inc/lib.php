@@ -83,13 +83,14 @@ function bd(): PDO {
     $bd->exec('
         CREATE TABLE IF NOT EXISTS clients (id INTEGER PRIMARY KEY, courriel TEXT NOT NULL UNIQUE, cree INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS achats (id INTEGER PRIMARY KEY, client INTEGER NOT NULL REFERENCES clients(id), produit TEXT NOT NULL,
-            stripe_session TEXT NOT NULL, stripe_paiement TEXT, montant INTEGER, conditions TEXT, actif INTEGER NOT NULL DEFAULT 1, cree INTEGER NOT NULL,
+            stripe_session TEXT NOT NULL, stripe_paiement TEXT, montant INTEGER, taxes INTEGER, lieu TEXT, conditions TEXT, actif INTEGER NOT NULL DEFAULT 1, cree INTEGER NOT NULL,
             UNIQUE (stripe_session, produit));
         CREATE TABLE IF NOT EXISTS codes (courriel TEXT PRIMARY KEY, empreinte TEXT NOT NULL, expire INTEGER NOT NULL, essais INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS sessions (empreinte TEXT PRIMARY KEY, client INTEGER NOT NULL REFERENCES clients(id), expire INTEGER NOT NULL, cree INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS avancees (client INTEGER NOT NULL REFERENCES clients(id), cours TEXT NOT NULL, tranches INTEGER NOT NULL DEFAULT 0,
             position INTEGER NOT NULL DEFAULT 0, termine INTEGER NOT NULL DEFAULT 0, vu INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (client, cours));
         CREATE TABLE IF NOT EXISTS notes (client INTEGER NOT NULL REFERENCES clients(id), cours TEXT NOT NULL, texte TEXT NOT NULL, PRIMARY KEY (client, cours));
+        CREATE TABLE IF NOT EXISTS taux_stripe (cle TEXT PRIMARY KEY, id TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS limites (cle TEXT NOT NULL, quand INTEGER NOT NULL);');
     return $bd;
 }
@@ -220,6 +221,32 @@ function prix(string $id): int {
     return tarif($id);
 }
 
+/* ───────── Taxes, selon le lieu choisi par l'acheteur (taux dans cours.json) ───────── */
+/** Taxes en cents, arrondies par article et par taxe comme le fait Stripe. */
+function taxes(array $articles, string $lieu): int {
+    $total = 0;
+    foreach ($articles as $id) {
+        foreach (catalogue()['taxes'][$lieu]['taux'] ?? [] as [, $taux]) { $total += (int) round(prix($id) * $taux / 100); }
+    }
+    return $total;
+}
+
+/** Identifiants Stripe des taux de ce lieu, créés au premier besoin. Null si Stripe refuse : ne jamais vendre sans la taxe due. */
+function taux_stripe(string $lieu): ?array {
+    $ids = [];
+    foreach (catalogue()['taxes'][$lieu]['taux'] as [$nom, $taux]) {
+        $cle = hash('sha256', config('stripe_cle') . "|$nom|$taux");
+        $id = requete('SELECT id FROM taux_stripe WHERE cle = ?', [$cle])->fetchColumn();
+        if (!$id) {
+            $id = stripe('tax_rates', ['display_name' => $nom, 'percentage' => $taux, 'inclusive' => 'false', 'country' => 'CA'])['id'] ?? '';
+            if (!$id) { return null; }
+            requete('REPLACE INTO taux_stripe (cle, id) VALUES (?, ?)', [$cle, $id]);
+        }
+        $ids[] = $id;
+    }
+    return $ids;
+}
+
 /* ───────── Panier (identifiants des produits dans un témoin, aucune donnée personnelle) ───────── */
 const PANIER_MAX = 40;   // Stripe accepte 50 informations par paiement
 
@@ -255,11 +282,14 @@ function enregistrer_achat(array $s): ?int {
     if (($s['payment_status'] ?? '') !== 'paid' || !$produits || !filter_var($adresse, FILTER_VALIDATE_EMAIL)) { return null; }
     requete('INSERT OR IGNORE INTO clients (courriel, cree) VALUES (?, ?)', [$adresse, time()]);
     $client = (int) requete('SELECT id FROM clients WHERE courriel = ?', [$adresse])->fetchColumn();
+    // Lieu choisi dans le panier, puis adresse de facturation donnée à Stripe : pour la comptabilité.
+    $facture = $s['customer_details']['address'] ?? [];
+    $lieu = trim(($s['metadata']['lieu'] ?? '') . ' / ' . ($facture['country'] ?? '') . ' ' . ($facture['state'] ?? ''), ' /');
     $nouveaux = [];
     foreach ($produits as $produit) {
         // « montant » est le total du paiement, répété sur chacun de ses articles.
-        $ajoute = requete('INSERT OR IGNORE INTO achats (client, produit, stripe_session, stripe_paiement, montant, conditions, cree) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [$client, $produit, $s['id'], $s['payment_intent'] ?? null, $s['amount_total'] ?? null, $s['metadata']['conditions'] ?? null, time()])->rowCount() > 0;
+        $ajoute = requete('INSERT OR IGNORE INTO achats (client, produit, stripe_session, stripe_paiement, montant, taxes, lieu, conditions, cree) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [$client, $produit, $s['id'], $s['payment_intent'] ?? null, $s['amount_total'] ?? null, $s['total_details']['amount_tax'] ?? null, $lieu, $s['metadata']['conditions'] ?? null, time()])->rowCount() > 0;
         if ($ajoute) { $nouveaux[] = '<li>' . e(produit($produit)['titre']) . '</li>'; }
     }
     if ($nouveaux) {
@@ -369,7 +399,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=5">
+<link rel="stylesheet" href="/assets/cours.css?v=6">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>

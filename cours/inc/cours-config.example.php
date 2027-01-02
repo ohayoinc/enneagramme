@@ -19,7 +19,7 @@ return [
     'stripe_cle'         => '',
     // Stripe > Développeurs > Webhooks (whsec_…)
     'stripe_webhook'     => '',
-    // true seulement après avoir configuré Stripe Tax
+    // false : taux par lieu inscrits dans cours.json (« taxes »). true : calcul par Stripe Tax, à configurer d'abord chez Stripe
     'stripe_taxes'       => false,
 
     // Bunny > Stream > la bibliothèque : son numéro (Library ID), puis Security > « Token authentication key »

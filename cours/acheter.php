@@ -9,7 +9,13 @@ exiger_post();
 $articles = panier();
 if (!$articles) { aller('/cours/panier.php'); }
 if (champ('conditions') !== '1') { aller('/cours/panier.php?info=conditions'); }
+$lieu = champ('lieu');
+if (!isset(catalogue()['taxes'][$lieu])) { aller('/cours/panier.php?info=lieu'); }
 if (!sous_limite('achat|' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20, 3600)) { aller('/cours/panier.php?info=paiement'); }
+
+$auto = (bool) config('stripe_taxes');
+$taux = $auto ? [] : taux_stripe($lieu);
+if ($taux === null) { aller('/cours/panier.php?info=paiement'); }
 
 // Jeton gardé dans ce navigateur : lui seul sera connecté automatiquement au retour de Stripe.
 $jeton = bin2hex(random_bytes(32));
@@ -18,15 +24,18 @@ $params = [
     'success_url' => config('url') . '/cours/merci.php?session_id={CHECKOUT_SESSION_ID}',
     'cancel_url' => config('url') . '/cours/panier.php',
     'client_reference_id' => hash('sha256', $jeton),
-    'metadata' => ['conditions' => 'acceptées le ' . gmdate('c')],
+    'billing_address_collection' => 'required',
+    'metadata' => ['lieu' => $lieu, 'conditions' => 'acceptées le ' . gmdate('c')],
     'line_items' => [],
 ];
 foreach ($articles as $i => $id) {
     $params['metadata']['p' . ($i + 1)] = $id;
-    $params['line_items'][] = ['quantity' => 1, 'price_data' => ['currency' => 'cad', 'unit_amount' => prix($id), 'tax_behavior' => 'exclusive',
-        'product_data' => ['name' => produit($id)['titre']]]];
+    $ligne = ['quantity' => 1, 'price_data' => ['currency' => 'cad', 'unit_amount' => prix($id), 'product_data' => ['name' => produit($id)['titre']]]];
+    if ($auto) { $ligne['price_data']['tax_behavior'] = 'exclusive'; }
+    if ($taux) { $ligne['tax_rates'] = $taux; }
+    $params['line_items'][] = $ligne;
 }
-if (config('stripe_taxes')) { $params['automatic_tax'] = ['enabled' => 'true']; $params['billing_address_collection'] = 'required'; }
+if ($auto) { $params['automatic_tax'] = ['enabled' => 'true']; }
 $s = stripe('checkout/sessions', $params);
 if (empty($s['url'])) { aller('/cours/panier.php?info=paiement'); }
 poser_cookie('cours_achat', $jeton, 86400);
