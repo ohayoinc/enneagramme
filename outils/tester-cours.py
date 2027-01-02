@@ -50,7 +50,7 @@ def verifie(nom, cond):
 def config(dossier, **plus):
     c = {"url": SITE, "apercu": "", "donnees": dossier + "/donnees", "stripe_cle": "sk_test", "stripe_webhook": SECRET, "stripe_api": FAUX, "brevo_api": FAUX,
          "brevo_cle": "x", "whatsapp": "+1 555 0100", "expediteur": {"name": "T", "email": "t@exemple.test"}, "bunny_bibliotheque": "42", "bunny_cle_jeton": "cle",
-         "prix": {"pack": 0}, "videos": {COURS: "video-1"}} | plus
+         "prix": {"pack": 0}, "videos_essai": {COURS: "video-1"}} | plus
     with open(dossier + "/config.php", "w") as f: f.write("<?php return json_decode(<<<'J'\n" + json.dumps(c) + "\nJ, true);")
 
 def ajoute(nav, produit=COURS, action="ajouter", **k): return nav.va("/cours/panier.php", {"action": action, "produit": produit}, **k)
@@ -147,7 +147,7 @@ def parcours(d):
 
     tous = {c: "v-" + c for c in json.load(open(RACINE + "/donnees/cours.json"))["cours"]}
     deux = {COURS: "video-1", "les-ailes": "video-11"}
-    config(d, prix={"essentiel": 1900, "pack": 2900}, videos=deux); p = Navigateur()
+    config(d, prix={"essentiel": 1900, "pack": 2900}, videos_essai=deux); p = Navigateur()
     page = p.va("/cours/")[2]
     verifie("bundle incomplet pas en vente, bibliothèque oui", "29\u00a0$" in page and ajoute(p, "essentiel")[0] == 404)
     s = achete(p, "lea@exemple.test", COURS, "les-ailes")
@@ -165,21 +165,21 @@ def parcours(d):
     s = achete(p, "paul@exemple.test", "pack"); p.va("/cours/merci.php?session_id=" + s["id"])
     verifie("pack payé une seule fois au bon prix", s["amount_total"] == 2900)
     verifie("pack : cours 4 pas encore prêt", p.va("/cours/lecture.php?cours=le-symbole")[1].endswith("espace.php"))
-    config(d, prix={"essentiel": 1900, "pack": 2900}, videos=tous)
+    config(d, prix={"essentiel": 1900, "pack": 2900}, videos_essai=tous)
     verifie("pack : nouveau cours ouvert sans repayer", "v-le-symbole" in p.va("/cours/lecture.php?cours=le-symbole")[2])
     q = Navigateur(); s = achete(q, "zoe@exemple.test", "essentiel"); q.va("/cours/merci.php?session_id=" + s["id"])
     verifie("bundle complet : ses cours sont ouverts", s["amount_total"] == 1900 and "v-le-profil-9" in q.va("/cours/lecture.php?cours=le-profil-9")[2])
     verifie("bundle déjà acheté refusé, bibliothèque encore possible", ajoute(q, "essentiel")[1].endswith("info=deja") and ajoute(q, "pack")[1].endswith("panier.php"))
 
     cat = lambda *prefixes: {c: "v" for c in tous if c.startswith(prefixes)}
-    config(d, prix={}, videos=cat("le-duo-2-7") | {c: "v" for c, x in json.load(open(RACINE + "/donnees/cours.json"))["cours"].items()
+    config(d, prix={}, videos_essai=cat("le-duo-2-7") | {c: "v" for c, x in json.load(open(RACINE + "/donnees/cours.json"))["cours"].items()
         if x["univers"] == "Couple" and x.get("profils") in (None, [2], [7])})
     q = Navigateur(); page = q.va("/cours/")[2]
     verifie("menu des duos : seul le duo prêt se choisit", 'value="duo-2-7">' in page and 'value="duo-2-8" disabled' in page and ajoute(q, "duo-2-8")[0] == 404 and ajoute(q, "duo-7-2")[0] == 404)
     s = achete(q, "duo@exemple.test", "duo-2-7"); q.va("/cours/merci.php?session_id=" + s["id"])
     espace = q.va("/cours/espace.php")[2]
     verifie("duo : 17 cours ouverts à 14,99 $", s["amount_total"] == 1499 and len(set(re.findall(r"lecture\.php\?cours=([\w-]+)", espace))) == 17)
-    config(d, prix={}, videos=tous); q = Navigateur()
+    config(d, prix={}, videos_essai=tous); q = Navigateur()
     attendus = {"pack": 7499, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
         "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))

@@ -186,7 +186,10 @@ function cours_du_produit(string $id): array {
     return $memo[$id] = $choix ? array_keys(array_filter(catalogue()['cours'], $choix)) : $p['cours'];
 }
 
-function est_pret(string $cours): bool { return !empty(config('videos')[$cours]); }
+/** Identifiant Bunny de la vidéo, inscrit dans cours.json. Il ne suffit pas pour la lire : il faut un lien signé (lien_video).
+ *  « videos_essai » ne sert qu'aux tests : il remplace alors tous les identifiants. */
+function video(string $cours): string { return (string) ((config('videos_essai') ?? array_map(fn($c) => $c['video'] ?? '', catalogue()['cours']))[$cours] ?? ''); }
+function est_pret(string $cours): bool { return video($cours) !== ''; }
 
 /** « À venir », avec le mois si une date est inscrite pour toutes les vidéos manquantes et n'est pas passée.
  *  Dates dans cours.json : « parutions » par série, ou « parution » sur un cours, au format 2027-02. */
