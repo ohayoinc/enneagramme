@@ -65,7 +65,7 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
   <img src="/images/photos/portrait-benjamin.webp" alt="Portrait de Benjamin Ali Aboudou" width="640" height="800" loading="lazy">
   <div><h2 class="h2">Benjamin <em>Ali Aboudou</em></h2>
   <p>Formateur certifié en Ennéagramme et coach A.C.C. (ICF), à Trois-Rivières.</p>
-  <p>Personne ne décide de notre profil : ni un test, ni un formateur, ni un conjoint. L'Ennéagramme sert à comprendre, jamais à étiqueter.</p></div>
+  <p>En formation comme en accompagnement, je laisse à chacun le soin de reconnaître son propre profil. Mon rôle est de donner des repères clairs, de poser les bonnes questions et d'accompagner la réflexion.</p></div>
 </section>
 <section class="wrap end">
   <div class="end__cta">
