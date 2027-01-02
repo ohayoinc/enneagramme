@@ -8,18 +8,19 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE, FAUX = "http://127.0.0.1:8190", "http://127.0.0.1:8191"
 COURS, SECRET = "quest-ce-que-lenneagramme", "whsec_test"
-sessions, courriels, taux = {}, [], []
+sessions, courriels, taux, versions = {}, [], [], set()
 
 class Faux(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def rep(self, o, code=200):
         self.send_response(code); self.end_headers(); self.wfile.write(json.dumps(o).encode())
     def do_GET(self):
+        versions.add(self.headers["Stripe-Version"])
         s = sessions.get(self.path.rsplit("/", 1)[-1]); self.rep(s or {"error": {"message": "inconnue"}}, 200 if s else 404)
     def do_POST(self):
         corps = self.rfile.read(int(self.headers["Content-Length"])).decode()
         if "smtp" in self.path: courriels.append(json.loads(corps)); return self.rep({"messageId": "1"}, 201)
-        p = dict(up.parse_qsl(corps))
+        p = dict(up.parse_qsl(corps)); versions.add(self.headers["Stripe-Version"])
         if "tax_rates" in self.path: taux.append(p); return self.rep({"id": f"txr_{len(taux)}"} if p["inclusive"] == "false" else {})
         i = f"cs_test_{len(sessions) + 1:06d}"
         sessions[i] = {"id": i, "url": f"{FAUX}/payer/{i}", "payment_status": "unpaid", "payment_intent": "pi_" + i, "params": p,
@@ -96,13 +97,18 @@ def parcours(d):
     verifie("adresse du visiteur suivie, autre site toujours refusé", chez("https://www.enneagramme.co")[1].startswith("https://www.enneagramme.co/cours/panier.php") and chez("https://ailleurs.test")[0] == 405)
     a = Navigateur(); s = achete(a, "Anne@Exemple.test")
     verifie("montant et devise envoyés à Stripe", s["amount_total"] == 99 and s["params"]["line_items[0][price_data][currency]"] == "cad" and s["params"]["payment_method_types[0]"] == "card")
+    verifie("marque du site posée sur ce paiement seulement", s["params"].get("branding_settings[display_name]") == "Enneagramme.co" and s["params"].get("payment_intent_data[statement_descriptor_suffix]") == "ENNEAGRAMME")
+    c, h = signe({"type": "checkout.session.completed", "data": {"object": {"id": "cs_autre", "payment_status": "paid", "metadata": {"commande": "12"}, "customer_details": {"email": "autre@exemple.test"}}}})
+    n = len(courriels); verifie("autre vente du même compte Stripe ignorée", visiteur.va("/cours/webhook.php", c, h)[0] == 200 and len(courriels) == n)
     verifie("Québec : TPS 5 % et TVQ 9,975 %, créées une seule fois", [(t["display_name"], t["percentage"]) for t in taux] == [("TPS", "5"), ("TVQ", "9.975")]
         and [s["params"].get(f"line_items[0][tax_rates][{i}]") for i in (0, 1)] == ["txr_1", "txr_2"] and (achete(Navigateur(), "x@exemple.test"), len(taux))[1] == 2)
-    s["payment_status"] = "unpaid"
+    s["payment_status"] = "unpaid"; s["amount_total"] = 114; s["total_details"] = {"amount_tax": 15}
     verifie("paiement non confirmé : pas d'accès", "achat=attente" in a.va("/cours/merci.php?session_id=" + s["id"])[1])
     s["payment_status"] = "paid"
     verifie("lien de retour volé : pas de connexion", "achat=ok" in Navigateur().va("/cours/merci.php?session_id=" + s["id"])[1])
     verifie("retour de l'acheteur : connecté", a.va("/cours/merci.php?session_id=" + s["id"])[1] == SITE + "/cours/merci.php")
+    r = [m for m in courriels if m["subject"] == "Votre espace est ouvert"][-1]["htmlContent"].replace("\u00a0", " ")
+    verifie("reçu dans le courriel d'achat", all(x in r for x in ("Les Services Ohayo Inc.", "TPS", "0,05 $ CA", "TVQ", "0,10 $ CA", "1,14 $ CA")))
     verifie("page merci avec le bon courriel", "anne@exemple.test" in a.va("/cours/merci.php")[2])
     verifie("durées : réelle pour ce cours, « environ » pour ce qui est prévu", all(x in liste.replace("\u00a0", " ") for x in ("25 min</p>", "Environ 45 h</dd>", "23 vidéos · environ 4 h ·")))
     verifie("panier vidé après l'achat, cours déjà acheté refusé", "Panier (" not in a.va("/cours/")[2] and ajoute(a)[1].endswith("info=deja"))
@@ -153,6 +159,7 @@ def parcours(d):
         c, h = signe({"type": "charge.refunded", "data": {"object": {"refunded": complet, "payment_intent": s["payment_intent"]}}}); visiteur.va("/cours/webhook.php", c, h)
         verifie("remboursement " + ("complet : accès fermé" if complet else "partiel : accès gardé"), ("<iframe" in a.va("/cours/lecture.php?cours=" + COURS)[2]) != complet)
     visiteur.va("/cours/merci.php?session_id=" + s["id"])
+    vide = a.va("/cours/espace.php")[2]; verifie("espace vide : une phrase et un lien", "pas encore de cours" in vide and "Voir les cours" in vide)
     verifie("un remboursement ne se rouvre pas", a.va("/cours/lecture.php?cours=" + COURS)[1].endswith("espace.php"))
 
     tous = {c: "v-" + c for c in json.load(open(RACINE + "/donnees/cours.json"))["cours"]}
@@ -195,6 +202,7 @@ def parcours(d):
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))
     verifie("nombre de vidéos par bundle", all(x in q.va("/cours/")[2] for x in ("23 vidéos", "15 vidéos", "21 vidéos", "17 vidéos", "62 vidéos", "55 vidéos", "96 vidéos", "59 vidéos", "272 vidéos disponibles")))
 
+    verifie("version de Stripe fixée à chaque appel", versions == {"2025-09-30.clover"})
     config(d, stripe_cle="rk_live_x")
     verifie("clé réelle : les essais n'ouvrent rien", p.va("/cours/espace.php")[1].endswith("connexion.php") and os.path.exists(d + "/donnees/cours-reel.sqlite"))
     config(d, stripe_api="")

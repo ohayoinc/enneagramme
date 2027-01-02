@@ -137,9 +137,12 @@ function appel(string $url, array $entetes, ?string $corps): array {
     return is_array($donnees) ? $donnees : ['ok' => true];
 }
 
+/** Version fixée à chaque appel : le compte de l'entreprise garde une version par défaut ancienne, dont ses autres ventes dépendent. */
+const VERSION_STRIPE = '2025-09-30.clover';
+
 function stripe(string $chemin, ?array $params = null): array {
     return appel((config('stripe_api') ?: 'https://api.stripe.com') . '/v1/' . $chemin,
-        ['Authorization: Bearer ' . config('stripe_cle')], $params === null ? null : http_build_query($params));
+        ['Authorization: Bearer ' . config('stripe_cle'), 'Stripe-Version: ' . VERSION_STRIPE], $params === null ? null : http_build_query($params));
 }
 
 /** $repondreA : adresse du client, pour les messages envoyés à Benjamin. Sans elle, le courriel part signé au client. */
@@ -261,6 +264,26 @@ function taxes(array $articles, string $lieu): int {
     return $total;
 }
 
+/** Reçu joint au courriel d'achat, avec les montants de Stripe. Le détail par taxe n'est donné que s'il tombe juste.
+ *  Numéros d'inscription : « numeros_taxes » dans cours.json, { "TPS": "…", "TVQ": "…" }. */
+function recu(array $s, array $produits): string {
+    $total = (int) ($s['amount_total'] ?? 0); $taxes = (int) ($s['total_details']['amount_tax'] ?? 0);
+    if ($total <= 0) { return ''; }
+    $lieu = (string) ($s['metadata']['lieu'] ?? '');
+    $lignes = [['Sous-total', $total - $taxes]];
+    if ($taxes > 0) {
+        $detail = [];
+        foreach (catalogue()['taxes'][$lieu]['taux'] ?? [] as [$nom, $taux]) {
+            $detail[] = [trim("$nom " . (catalogue()['numeros_taxes'][$nom] ?? '')), array_sum(array_map(fn($id) => (int) round(prix($id) * $taux / 100), $produits))];
+        }
+        $lignes = array_merge($lignes, array_sum(array_column($detail, 1)) === $taxes ? $detail : [['Taxes', $taxes]]);
+    }
+    $lignes[] = ['Total payé', $total];
+    $html = '<p><b>Reçu</b><br>Les Services Ohayo Inc., enneagramme.co<br>' . gmdate('Y-m-d', (int) ($s['created'] ?? time())) . '</p><table style="font:15px Arial,sans-serif;border-collapse:collapse">';
+    foreach ($lignes as [$nom, $cents]) { $html .= '<tr><td style="padding:4px 32px 4px 0">' . e($nom) . '</td><td style="padding:4px 0;text-align:right">' . e(prix_affiche($cents)) . ' CA</td></tr>'; }
+    return "$html</table>";
+}
+
 /** Identifiants Stripe des taux de ce lieu, créés au premier besoin. Null si Stripe refuse : ne jamais vendre sans la taxe due. */
 function taux_stripe(string $lieu): ?array {
     $ids = [];
@@ -324,7 +347,7 @@ function enregistrer_achat(array $s): ?int {
     }
     if ($nouveaux) {
         courriel($adresse, 'Votre espace est ouvert', '<p>Bonjour,</p><p>Merci pour votre achat :</p><ul>' . implode('', $nouveaux)
-            . '</ul><p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
+            . '</ul>' . recu($s, $produits) . '<p>Votre espace est ouvert. Pour y revenir, entrez cette adresse courriel ici et vous recevrez un code de connexion :</p><p><a href="'
             . e(adresse_site()) . '/cours/connexion.php">Retrouver vos cours</a></p><p style="font-size:13px;color:#555">Au moment du paiement, vous avez demandé l\'accès immédiat aux vidéos et renoncé à votre droit de rétractation. Mes <a href="' . e(adresse_site()) . '/cgv.html">conditions de vente</a> s\'appliquent.</p>');
     }
     return $client;
@@ -432,7 +455,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=8">
+<link rel="stylesheet" href="/assets/cours.css?v=9">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>

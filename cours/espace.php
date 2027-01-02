@@ -22,6 +22,8 @@ page('Vos cours', function () use ($ouverts, $avancees) {
   if ($prets): $total = intdiv(array_sum($pct), count($pct)); ?>
   <div class="total-vu"><p><b><?= $total ?> %</b> <span>de vos cours <?= count($prets) > 1 ? 'regardés' : 'regardé' ?></span></p><?php barre($total, 'Avancée sur tous vos cours') ?>
     <p class="cap"><?= $finis ?> cours <?= $finis > 1 ? 'terminés' : 'terminé' ?> sur <?= count($prets) ?><?php if ($d = array_sum(array_map('duree', array_keys($prets)))): ?> · <?= e(duree_affichee($d)) ?> de vidéo<?php endif ?></p></div>
+  <?php else: ?>
+  <div class="vide"><p class="lede">Vous n'avez pas encore de cours dans votre espace.</p><a class="pill pill--ink" href="/cours/">Voir les cours</a></div>
   <?php endif ?>
   <?php
   // En grand : le cours commencé le plus récemment, sinon le premier pas encore vu. Les autres en vignettes, par série.
@@ -47,9 +49,10 @@ page('Vos cours', function () use ($ouverts, $avancees) {
   <?php endforeach ?></ul></section>
   <?php endforeach ?>
   <?php bloc_contact() ?>
-  <section class="end"><?php if ($autres): ?><h2 class="h2">Les autres cours</h2><ul class="grid">
+  <section class="end"><?php if ($autres): ?><h2 class="h2"><?= $prets ? 'Les autres cours' : 'Les cours' ?></h2><ul class="grid">
   <?php foreach ($autres as $id => $c): $n = (int) $c['numero']; $enVente = !in_array($id, $ouverts, true) && prix($id) > 0; ?>
-    <li class="soon"><div class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div>
+    <li class="soon"><?php if (!empty($c['image'])): ?><div class="art"><img src="<?= e($c['image']) ?>" alt="" loading="lazy"></div>
+      <?php else: ?><div class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div><?php endif ?>
       <h3><?php if ($enVente): ?><a href="<?= empty($c['idees']) ? '/cours/' : '/cours/?cours=' . e($id) ?>"><?= e($c['titre']) ?></a><?php else: ?><?= e($c['titre']) ?><?php endif ?></h3>
       <span>Cours <?= $n ?> · <?= $enVente ? 'Découvrir' : e(a_venir($id)) ?></span></li>
   <?php endforeach ?></ul><p class="buy"><a class="pill pill--ink" href="/cours/">Tous les cours</a></p><?php endif ?></section>
