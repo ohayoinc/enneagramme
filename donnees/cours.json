@@ -1,5 +1,6 @@
 {
   "minutes_prevues": 10,
+  "numeros_taxes": {"TPS": "785810219 RT0001", "TVQ": "1230131526 TQ0001"},
   "prix_cours": 99,
   "taxes": {
     "QC": {"nom": "Québec", "taux": [["TPS", 5], ["TVQ", 9.975]]},
