@@ -22,8 +22,9 @@ page($c['titre'], function () use ($id, $c, $video, $avancee, $note, $suivant) {
     $pct = pourcent($avancee); $fini = (bool) ($avancee['termine'] ?? false); $lien = lien_video($video); ?>
 <div class="wrap watch" data-cours="<?= e($id) ?>" data-tranches="<?= (int) ($avancee['tranches'] ?? 0) ?>" data-position="<?= $fini ? 0 : (int) ($avancee['position'] ?? 0) ?>">
   <a class="out" href="/cours/espace.php">Retour à mes cours</a>
-  <div class="screen"><iframe id="lecteur" data-src="<?= e($lien) ?>" title="<?= e($c['titre']) ?>" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    <noscript><iframe src="<?= e($lien) ?>" title="<?= e($c['titre']) ?>" allowfullscreen></iframe></noscript></div>
+  <div class="screen screen--video"><iframe id="lecteur" data-src="<?= e($lien) ?>" title="<?= e($c['titre']) ?>" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <noscript><iframe src="<?= e($lien) ?>" title="<?= e($c['titre']) ?>" allowfullscreen></iframe></noscript>
+    <?php if (!empty($c['image'])): ?><button class="depart" id="depart" type="button" aria-label="Lancer la vidéo" hidden><img src="<?= e($c['image']) ?>" alt="" width="1280" height="720"><span class="play"><?= ICONE_LECTURE ?></span></button><?php endif ?></div>
   <div class="suivi"><?php barre($pct, 'Part du cours regardée') ?>
     <p id="etat" aria-live="polite"><?= $fini ? 'Terminé' : "$pct % vu" ?></p>
     <form action="/cours/avancee.php" method="post"><input type="hidden" name="cours" value="<?= e($id) ?>"><input type="hidden" name="action" value="termine"><input type="hidden" name="valeur" value="<?= $fini ? 0 : 1 ?>">
@@ -45,5 +46,5 @@ page($c['titre'], function () use ($id, $c, $video, $avancee, $note, $suivant) {
   <?php bloc_contact($id) ?>
 </div>
 <script src="/assets/playerjs.min.js"></script>
-<script src="/assets/cours-lecture.js?v=1"></script>
+<script src="/assets/cours-lecture.js?v=2"></script>
 <?php });

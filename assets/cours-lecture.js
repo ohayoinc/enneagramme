@@ -41,11 +41,23 @@
     if (vues !== envoyees || Date.now() - envoyeA > 20000) { garde(); }
   }
 
+  // Image de départ : la miniature du cours, retirée dès que la lecture commence.
+  var depart = document.getElementById('depart');
+  function ouvre() { if (depart) { depart.remove(); depart = null; } }
+
   cadre.src = cadre.dataset.src;
   if (window.playerjs) {
     var lecteur = new playerjs.Player(cadre), lance = false;
+    if (depart) {
+      depart.hidden = false;
+      depart.addEventListener('click', function () {
+        lecteur.play();
+        setTimeout(ouvre, 2500);   // si le navigateur refuse, le bouton du lecteur prend le relais
+      });
+    }
     lecteur.on('ready', function () {
       lecteur.on('play', function () {
+        ouvre();
         if (!lance && reprise > 10) { lecteur.setCurrentTime(reprise); }
         lance = true;
       });
