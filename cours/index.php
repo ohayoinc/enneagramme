@@ -69,7 +69,8 @@ page('Les cours en ligne', function () use ($univers, $dernier, $bouton, $lot, $
 <div class="wrap">
   <div class="tete<?= $dernier ? ' tete--deux' : '' ?>"><div><h1 class="title-xl">Les cours <em>en ligne</em></h1>
     <p class="lede intro">L'Ennéagramme pour comprendre, pas à pas, ce qui nous anime au quotidien, simplement et sans raccourcis.</p>
-    <p class="lede">Chaque cours prend le temps d'explorer un seul sujet, avec des mots simples et des exemples de tous les jours. Vous le regardez ici, à votre rythme, et vous y revenez quand vous voulez.</p>
+    <p class="lede">Ce sont des cours d'approfondissement, chacun avec un exercice à faire chez vous. Dans votre espace personnel, vous voyez votre progression et vous reprenez là où vous en étiez.</p>
+    <p class="lede">Une question ? Vous pouvez m'écrire directement.</p>
     <p class="lede">Chaque cours est à <?= e(prix_affiche($unite)) ?>.</p></div>
     <?php if ($dernier): $c = catalogue()['cours'][$dernier]; $lien = '/cours/?cours=' . rawurlencode($dernier); ?>
     <section class="dernier carte" aria-labelledby="dernier"><p class="eyebrow">Le dernier cours</p>
