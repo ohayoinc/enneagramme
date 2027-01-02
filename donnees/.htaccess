@@ -1,0 +1,4 @@
+# Catalogue des cours : lu par PHP seulement
+<Files "cours.json">
+Require all denied
+</Files>

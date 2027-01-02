@@ -4,3 +4,5 @@ newsletter-config.php
 /carrousels/
 __pycache__/
 *.pyc
+cours-config.php
+cours-donnees/
