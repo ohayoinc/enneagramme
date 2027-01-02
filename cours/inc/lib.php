@@ -196,6 +196,24 @@ function cours_du_produit(string $id): array {
 /** Identifiant Bunny de la vidéo, inscrit dans cours.json. Il ne suffit pas pour la lire : il faut un lien signé (lien_video).
  *  « videos_essai » ne sert qu'aux tests : il remplace alors tous les identifiants. */
 function video(string $cours): string { return (string) ((config('videos_essai') ?? array_map(fn($c) => $c['video'] ?? '', catalogue()['cours']))[$cours] ?? ''); }
+/** Durée réelle d'un cours en ligne, en secondes (« duree » dans cours.json). 0 = inconnue. */
+function duree(string $cours): int { return est_pret($cours) ? (int) (catalogue()['cours'][$cours]['duree'] ?? 0) : 0; }
+
+/** « 25 min », « 1 h 30 », « 45 h ». */
+function duree_affichee(int $secondes): string {
+    $m = max(1, intdiv($secondes, 60));
+    return str_replace(' ', "\u{00A0}", $m < 60 ? "$m min" : intdiv($m, 60) . ' h' . ($m % 60 ? sprintf(' %02d', $m % 60) : ''));
+}
+
+/** Durée de plusieurs cours. Si certains ne sont pas encore en ligne, ils comptent pour « minutes_prevues »
+ *  (le bas de la fourchette) et le total, arrondi vers le bas (demi-heure, ou heure à partir de 10 h), est annoncé « environ ». */
+function duree_totale(array $cours): string {
+    $total = 0; $sur = true;
+    foreach ($cours as $id) { $d = duree($id); $total += $d ?: 60 * (int) catalogue()['minutes_prevues']; $sur = $sur && $d > 0; }
+    $pas = $total >= 36000 ? 3600 : 1800;
+    return $sur ? duree_affichee($total) : "environ\u{00A0}" . duree_affichee(max($pas, $total - $total % $pas));
+}
+
 function est_pret(string $cours): bool { return video($cours) !== ''; }
 
 /** « À venir », avec le mois si une date est inscrite pour toutes les vidéos manquantes et n'est pas passée.
@@ -408,7 +426,7 @@ function page(string $titre, callable $contenu, bool $publique = false, string $
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202611091120">
-<link rel="stylesheet" href="/assets/cours.css?v=7">
+<link rel="stylesheet" href="/assets/cours.css?v=8">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>

@@ -191,3 +191,5 @@ header nav .sac{gap:.35rem}
 .depart img{flex:1;min-height:0;height:0}.lancer{flex:none;height:var(--barre);width:100%;padding:0 clamp(1.2rem,3vw,2.2rem);display:flex;align-items:center;gap:1rem;font:500 17px var(--sans)}
 .lancer i{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center}.lancer svg{width:18px;height:18px;margin-left:3px;fill:#000}
 .play:not(.play--centre) i{background:#fff}.play:not(.play--centre) svg{fill:#000}
+.duree{margin-top:.25rem;font-size:14px;color:var(--muted)}
+.durees{display:flex;flex-wrap:wrap;gap:1.4rem 3.5rem;margin:2.2rem 0 0}.durees div{display:flex;flex-direction:column-reverse}.durees dd{margin:0;font-size:clamp(1.7rem,3vw,2.3rem);font-weight:500;letter-spacing:-.035em;line-height:1.15}.durees dt{margin-top:.3rem;font-size:14px;color:var(--muted)}

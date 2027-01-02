@@ -26,6 +26,8 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
   tout seuls chez Stripe. Le lieu, l'adresse de facturation et les taxes de chaque achat sont gardés dans la base.
 - Le panier retire de lui-même ce qui est déjà acheté ou compris dans un autre article.
 - Vidéo d'un cours : son identifiant Bunny, `"video": "…"` dans `cours.json`. Absent, le cours est « À venir ».
+- Durée : `"duree": 1517` (secondes) à côté de « video ». Les cours à venir comptent pour `minutes_prevues` (le bas de la fourchette) et le
+  total est alors annoncé « environ ». Totaux et bundles se calculent tout seuls.
 - Clés : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.
   Modèle : `inc/cours-config.example.php`. Jamais dans le dépôt, qui est public.
 - Clients et achats : `cours-donnees/cours.sqlite`, hors de `public_html`. À inclure dans les sauvegardes.
