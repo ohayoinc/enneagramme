@@ -102,11 +102,13 @@ def parcours(d):
     n = len(courriels); verifie("autre vente du même compte Stripe ignorée", visiteur.va("/cours/webhook.php", c, h)[0] == 200 and len(courriels) == n)
     verifie("Québec : TPS 5 % et TVQ 9,975 %, créées une seule fois", [(t["display_name"], t["percentage"]) for t in taux] == [("TPS", "5"), ("TVQ", "9.975")]
         and [s["params"].get(f"line_items[0][tax_rates][{i}]") for i in (0, 1)] == ["txr_1", "txr_2"] and (achete(Navigateur(), "x@exemple.test"), len(taux))[1] == 2)
-    s["payment_status"] = "unpaid"
+    s["payment_status"] = "unpaid"; s["amount_total"] = 114; s["total_details"] = {"amount_tax": 15}
     verifie("paiement non confirmé : pas d'accès", "achat=attente" in a.va("/cours/merci.php?session_id=" + s["id"])[1])
     s["payment_status"] = "paid"
     verifie("lien de retour volé : pas de connexion", "achat=ok" in Navigateur().va("/cours/merci.php?session_id=" + s["id"])[1])
     verifie("retour de l'acheteur : connecté", a.va("/cours/merci.php?session_id=" + s["id"])[1] == SITE + "/cours/merci.php")
+    r = [m for m in courriels if m["subject"] == "Votre espace est ouvert"][-1]["htmlContent"].replace("\u00a0", " ")
+    verifie("reçu dans le courriel d'achat", all(x in r for x in ("Les Services Ohayo Inc.", "TPS", "0,05 $ CA", "TVQ", "0,10 $ CA", "1,14 $ CA")))
     verifie("page merci avec le bon courriel", "anne@exemple.test" in a.va("/cours/merci.php")[2])
     verifie("durées : réelle pour ce cours, « environ » pour ce qui est prévu", all(x in liste.replace("\u00a0", " ") for x in ("25 min</p>", "Environ 45 h</dd>", "23 vidéos · environ 4 h ·")))
     verifie("panier vidé après l'achat, cours déjà acheté refusé", "Panier (" not in a.va("/cours/")[2] and ajoute(a)[1].endswith("info=deja"))
