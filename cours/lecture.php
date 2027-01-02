@@ -8,7 +8,7 @@ $id = $_GET['cours'] ?? '';
 // Le droit de regarder est vérifié ici, à chaque ouverture de la page.
 if (!is_string($id) || !in_array($id, cours_du_client((int) $client['id']), true)) { aller('/cours/espace.php'); }
 $c = catalogue()['cours'][$id];
-$video = (string) (config('videos')[$id] ?? '');
+$video = video($id);
 if ($video === '') { aller('/cours/espace.php'); }
 
 $qui = (int) $client['id'];

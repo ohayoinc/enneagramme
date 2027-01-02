@@ -32,7 +32,7 @@ return [
     'expediteur'         => ['name' => 'Benjamin Ali Aboudou', 'email' => 'benjamin@enneagramme.co'],
 
     // Les prix sont dans donnees/cours.json, en CENTS de dollar canadien, hors taxes (99 = 0,99 $).
-    // Un cours n'est en vente qu'une fois sa vidéo inscrite ci-dessous, un bundle une fois toutes ses vidéos prêtes.
+    // Un cours n'est en vente qu'une fois sa vidéo inscrite dans ce même fichier (« video »), un bundle une fois toutes ses vidéos prêtes.
     // La bibliothèque (« pack ») se vend dès la première. Facultatif : 'prix' => ['pack' => 0] retire un produit de la vente.
     // Facultatif : adresse qui reçoit les messages des apprenants (sinon celle de l'expéditeur)
     'contact'            => 'benjamin@enneagramme.co',
@@ -42,6 +42,4 @@ return [
     'whatsapp'           => '',
     'telegram'           => '',
 
-    // Identifiant Bunny de chaque vidéo. Absent = « À venir ».
-    'videos'             => ['quest-ce-que-lenneagramme' => ''],
 ];

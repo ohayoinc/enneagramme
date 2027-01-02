@@ -23,7 +23,8 @@ n'existe pas sur le serveur, toutes ces pages répondent « introuvable » : fus
 - Dates annoncées : `"parutions": { "Les fondations": "2027-01" }` dans `cours.json`, par série et par mois. Un bundle affiche
   le mois de sa dernière vidéo manquante. Sans date, ou si elle est passée, la page dit seulement « À venir ».
 - Le panier retire de lui-même ce qui est déjà acheté ou compris dans un autre article.
-- Clés et identifiants des vidéos : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.
+- Vidéo d'un cours : son identifiant Bunny, `"video": "…"` dans `cours.json`. Absent, le cours est « À venir ».
+- Clés : `cours-config.php`, à côté de `newsletter-config.php`, au-dessus de `public_html`.
   Modèle : `inc/cours-config.example.php`. Jamais dans le dépôt, qui est public.
 - Clients et achats : `cours-donnees/cours.sqlite`, hors de `public_html`. À inclure dans les sauvegardes.
 - Tests : `python3 outils/tester-cours.py` (faux Stripe et Brevo, sans réseau).
