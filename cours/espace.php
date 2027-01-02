@@ -51,7 +51,8 @@ page('Vos cours', function () use ($ouverts, $avancees) {
   <?php bloc_contact() ?>
   <section class="end"><?php if ($autres): ?><h2 class="h2"><?= $prets ? 'Les autres cours' : 'Les cours' ?></h2><ul class="grid">
   <?php foreach ($autres as $id => $c): $n = (int) $c['numero']; $enVente = !in_array($id, $ouverts, true) && prix($id) > 0; ?>
-    <li class="soon"><div class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div>
+    <li class="soon"><?php if (!empty($c['image'])): ?><div class="art"><img src="<?= e($c['image']) ?>" alt="" loading="lazy"></div>
+      <?php else: ?><div class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div><?php endif ?>
       <h3><?php if ($enVente): ?><a href="<?= empty($c['idees']) ? '/cours/' : '/cours/?cours=' . e($id) ?>"><?= e($c['titre']) ?></a><?php else: ?><?= e($c['titre']) ?><?php endif ?></h3>
       <span>Cours <?= $n ?> · <?= $enVente ? 'Découvrir' : e(a_venir($id)) ?></span></li>
   <?php endforeach ?></ul><p class="buy"><a class="pill pill--ink" href="/cours/">Tous les cours</a></p><?php endif ?></section>
