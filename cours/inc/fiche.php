@@ -13,7 +13,7 @@ $possede = $client && in_array($id, cours_du_client((int) $client['id']), true);
 page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
 <section class="wrap lhero">
   <div>
-    <p class="eyebrow">Cours en ligne · <?= e($c['serie'] ?? '') ?></p>
+    <p class="eyebrow">Cours en ligne · <?= e($c['serie'] ?? '') ?><?= duree($id) ? ' · ' . e(duree_affichee(duree($id))) : '' ?></p>
     <h1 class="title-xl"><?= titre_cours($c) ?></h1>
     <p class="lede"><?= e($c['accroche']) ?></p>
     <?php if ($possede): ?>
@@ -26,7 +26,7 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
       <fieldset class="offres"><legend class="sr-only">Votre choix</legend>
       <?php foreach ($offres as $p => $prix): ?>
       <label><input type="radio" name="produit" value="<?= e((string) $p) ?>"<?= $p === array_key_first($offres) ? ' checked' : '' ?>>
-        <span><b><?= $p === $id ? 'Ce cours' : e(produit($p)['titre']) ?></b><small><?= $p === $id ? 'La vidéo complète' : e(produit($p)['resume']) ?></small></span>
+        <span><b><?= $p === $id ? 'Ce cours' : e(produit($p)['titre']) ?></b><small><?= $p === $id ? 'La vidéo complète' . (duree($id) ? ', ' . e(duree_affichee(duree($id))) : '') : e(produit($p)['resume']) ?></small></span>
         <b><?= e(prix_affiche($prix)) ?></b></label>
       <?php endforeach ?></fieldset>
       <div class="buy"><button class="pill pill--ink">Ajouter au panier</button>

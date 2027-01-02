@@ -104,6 +104,7 @@ def parcours(d):
     verifie("lien de retour volé : pas de connexion", "achat=ok" in Navigateur().va("/cours/merci.php?session_id=" + s["id"])[1])
     verifie("retour de l'acheteur : connecté", a.va("/cours/merci.php?session_id=" + s["id"])[1] == SITE + "/cours/merci.php")
     verifie("page merci avec le bon courriel", "anne@exemple.test" in a.va("/cours/merci.php")[2])
+    verifie("durées : réelle pour ce cours, « environ » pour ce qui est prévu", all(x in liste.replace("\u00a0", " ") for x in ("25 min</p>", "Environ 45 h</dd>", "23 vidéos · environ 4 h ·")))
     verifie("panier vidé après l'achat, cours déjà acheté refusé", "Panier (" not in a.va("/cours/")[2] and ajoute(a)[1].endswith("info=deja"))
     c, h = signe({"type": "checkout.session.completed", "data": {"object": s}})
     verifie("webhook répété : un seul courriel", visiteur.va("/cours/webhook.php", c, h)[2] == "ok" and len(courriels) == 1)

@@ -21,7 +21,7 @@ page('Vos cours', function () use ($ouverts, $avancees) {
   $finis = count(array_filter($pct, fn($p) => $p === 100));
   if ($prets): $total = intdiv(array_sum($pct), count($pct)); ?>
   <div class="total-vu"><p><b><?= $total ?> %</b> <span>de vos cours <?= count($prets) > 1 ? 'regardés' : 'regardé' ?></span></p><?php barre($total, 'Avancée sur tous vos cours') ?>
-    <p class="cap"><?= $finis ?> cours <?= $finis > 1 ? 'terminés' : 'terminé' ?> sur <?= count($prets) ?></p></div>
+    <p class="cap"><?= $finis ?> cours <?= $finis > 1 ? 'terminés' : 'terminé' ?> sur <?= count($prets) ?><?php if ($d = array_sum(array_map('duree', array_keys($prets)))): ?> · <?= e(duree_affichee($d)) ?> de vidéo<?php endif ?></p></div>
   <?php endif ?>
   <?php
   // En grand : le cours commencé le plus récemment, sinon le premier pas encore vu. Les autres en vignettes, par série.
@@ -33,7 +33,7 @@ page('Vos cours', function () use ($ouverts, $avancees) {
   foreach ($une as $id => $c): $lien = '/cours/lecture.php?cours=' . e($id); $n = (int) $c['numero']; ?>
   <div class="feat">
     <div class="screen"><?php if (!empty($c['image'])): ?><img src="<?= e($c['image']) ?>" alt=""><?php else: ?><div class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></div><?php endif ?><a class="play<?= empty($c['image']) ? ' play--centre' : '' ?>" href="<?= $lien ?>" aria-label="Regarder : <?= e($c['titre']) ?>"><?= ICONE_LECTURE ?></a></div>
-    <div><p class="eyebrow">Cours <?= $n ?></p><h2 class="h2"><?= e($c['titre']) ?></h2><p class="lede"><?= e($c['resume'] ?? '') ?></p>
+    <div><p class="eyebrow">Cours <?= $n ?><?= duree($id) ? ' · ' . e(duree_affichee(duree($id))) : '' ?></p><h2 class="h2"><?= e($c['titre']) ?></h2><p class="lede"><?= e($c['resume'] ?? '') ?></p>
       <?php if ($pct[$id]): barre($pct[$id], 'Part du cours regardée') ?><p class="cap"><?= $pct[$id] === 100 ? 'Terminé' : $pct[$id] . ' % vu' ?></p><?php endif ?>
       <a class="pill pill--ink" href="<?= $lien ?>"><?= $pct[$id] === 100 ? 'Revoir' : ($enCours ? 'Reprendre' : 'Regarder') ?></a></div>
   </div>
@@ -43,7 +43,7 @@ page('Vos cours', function () use ($ouverts, $avancees) {
   <?php foreach ($cours as $id => $c): $n = (int) $c['numero']; ?>
     <li class="carte"><a href="/cours/lecture.php?cours=<?= e($id) ?>"><?php if (!empty($c['image'])): ?><span class="art"><img src="<?= e($c['image']) ?>" alt="" loading="lazy"></span>
       <?php else: ?><span class="art" data-style="cercles" data-n="<?= ($n + 1) % 3 + 1 ?>" data-seed="cours<?= $n ?>" aria-hidden="true"></span><?php endif ?><?= ICONE_LECTURE ?>
-      <h3><?= e($c['titre']) ?></h3><small>Cours <?= $n ?><?= $pct[$id] ? ' · ' . ($pct[$id] === 100 ? 'Terminé' : $pct[$id] . ' % vu') : '' ?></small><?php if ($pct[$id]) { barre($pct[$id], 'Part du cours regardée'); } ?></a></li>
+      <h3><?= e($c['titre']) ?></h3><small>Cours <?= $n ?><?= duree($id) ? ' · ' . e(duree_affichee(duree($id))) : '' ?><?= $pct[$id] ? ' · ' . ($pct[$id] === 100 ? 'Terminé' : $pct[$id] . ' % vu') : '' ?></small><?php if ($pct[$id]) { barre($pct[$id], 'Part du cours regardée'); } ?></a></li>
   <?php endforeach ?></ul></section>
   <?php endforeach ?>
   <?php bloc_contact() ?>

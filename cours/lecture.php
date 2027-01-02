@@ -31,7 +31,7 @@ page($c['titre'], function () use ($id, $c, $video, $avancee, $note, $suivant) {
       <button class="petit"><?= $fini ? 'Marquer à revoir' : 'Marquer comme terminé' ?></button></form>
     <?php if ($suivant): ?><a class="lien" href="/cours/lecture.php?cours=<?= e($suivant) ?>">Cours suivant</a><?php endif ?></div>
   <div class="under">
-    <div><p class="eyebrow">Cours <?= (int) $c['numero'] ?><?= empty($c['serie']) ? '' : ' · ' . e($c['serie']) ?></p><h1><?= titre_cours($c) ?></h1>
+    <div><p class="eyebrow">Cours <?= (int) $c['numero'] ?><?= empty($c['serie']) ? '' : ' · ' . e($c['serie']) ?><?= duree($id) ? ' · ' . e(duree_affichee(duree($id))) : '' ?></p><h1><?= titre_cours($c) ?></h1>
       <?php if (!empty($c['a_retenir'])): ?><p class="lede"><?= e($c['a_retenir']) ?></p><?php endif ?>
       <?php if (!empty($c['exercice'])): $x = $c['exercice']; ?>
       <section class="exo"><p class="eyebrow">Exercice</p><h2><?= e($x['titre']) ?></h2><p><?= e($x['idee']) ?></p>
