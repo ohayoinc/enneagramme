@@ -329,6 +329,22 @@ function garder_panier(array $ids): void {
     poser_cookie('cours_panier', $GLOBALS['panier_du_moment'], $ids ? 30 * 86400 : 0);
 }
 
+/** Somme réelle des cours d'un bundle à l'unité, en cents ; 0 pour un cours seul et quand le bundle ne coûte pas
+ *  moins cher. Pour la bibliothèque, tous les cours prévus comptent (choix de Benjamin, 2 janvier 2027). */
+function prix_normal(string $id): int {
+    $cours = cours_du_produit($id);
+    if (count($cours) < 2) { return 0; }
+    $somme = array_sum(array_map('tarif', $cours));
+    return $somme > tarif($id) ? $somme : 0;
+}
+
+/** Prix d'un produit, suivi du prix normal barré pour un bundle. */
+function prix_html(string $id): string {
+    $normal = prix_normal($id);
+    return '<span class="prix"><b>' . e(prix_affiche(tarif($id))) . '</b>'
+        . ($normal ? ' <span class="sr-only">au lieu de</span> <s>' . e(prix_affiche($normal)) . '</s>' : '') . '</span>';
+}
+
 function prix_affiche(int $cents): string { return str_replace(',00', '', number_format($cents / 100, 2, ',', ' ')) . "\u{a0}$"; }
 
 /** Ouvre l'accès pour une session Stripe payée. Peut être rappelée sans risque. Renvoie l'id du client, ou null. */
@@ -470,7 +486,7 @@ $adresse = 'https://enneagramme.co/cours/' . ($c ? '?cours=' . rawurlencode($_GE
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="/dist/styles.css?v=202611091120">
 <link rel="stylesheet" href="/dist/theme.css?v=202701020300">
-<link rel="stylesheet" href="/assets/cours.css?v=11">
+<link rel="stylesheet" href="/assets/cours.css?v=12">
 <script src="/dist/art.js?v=202612061500" defer></script>
 <?php if ($publique): ?><script src="/assets/analytics.js" defer></script>
 <?php endif ?>

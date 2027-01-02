@@ -36,7 +36,7 @@ page($c['titre'], function () use ($c, $id, $offres, $possede) { ?>
       <?php foreach ($offres as $p => $prix): ?>
       <label><input type="radio" name="produit" value="<?= e((string) $p) ?>"<?= $p === array_key_first($offres) ? ' checked' : '' ?>>
         <span><b><?= $p === $id ? 'Ce cours' : e(produit($p)['titre']) ?></b><small><?= $p === $id ? 'La vidéo complète' . (duree($id) ? ', ' . e(duree_affichee(duree($id))) : '') : e(produit($p)['resume']) ?></small></span>
-        <b><?= e(prix_affiche($prix)) ?></b></label>
+        <?= prix_html((string) $p) ?></label>
       <?php endforeach ?></fieldset>
       <div class="buy"><button class="pill pill--ink">Ajouter au panier</button>
         <p class="price"><span>Prix en dollars canadiens, taxes en sus</span></p></div>

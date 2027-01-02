@@ -35,18 +35,18 @@ $lot = function (string $id, string $classe = '') use ($bouton) {
     $prets = count(array_filter($cours, 'est_pret')); ?>
     <div class="lot <?= $classe ?>"><h3><?= e($p['titre']) ?></h3><p><?= e($p['resume']) ?></p>
       <p class="compte"><?= $tous ? e(($prets ? $prets . ($prets > 1 ? ' vidéos disponibles' : ' vidéo disponible') . " aujourd'hui" : '')) : count($cours) . ' vidéos · ' . e(duree_totale($cours)) ?></p>
-      <div class="bas"><b><?= e(prix_affiche(tarif($id))) ?></b><?php $bouton($id, $p['titre']) ?></div></div><?php
+      <div class="bas"><?= prix_html($id) ?><?php $bouton($id, $p['titre']) ?></div></div><?php
 };
 
 /** Carte d'une famille de bundles, avec un menu pour choisir le profil ou le duo. */
-$famille = function (string $titre, string $resume, string $compte, string $prix, string $question, array $choix) {
+$famille = function (string $titre, string $resume, string $compte, string $exemple, string $question, array $choix) {
     $prets = array_filter($choix, fn($id) => prix($id) > 0, ARRAY_FILTER_USE_KEY); ?>
     <div class="lot"><h3><?= e($titre) ?></h3><p><?= e($resume) ?></p><p class="compte"><?= e($compte) ?></p>
       <?php if ($prets): ?><form class="choix" action="/cours/panier.php" method="post"><input type="hidden" name="action" value="ajouter">
         <select name="produit" aria-label="<?= e($question) ?>" required><option value=""><?= e($question) ?></option>
         <?php foreach ($choix as $id => $nom): ?><option value="<?= e($id) ?>"<?= isset($prets[$id]) ? '' : ' disabled' ?>><?= e($nom) ?><?= isset($prets[$id]) ? '' : ' (à venir)' ?></option><?php endforeach ?></select>
-        <div class="bas"><b><?= e($prix) ?></b><button class="petit">Ajouter au panier</button></div></form>
-      <?php else: ?><div class="bas"><b><?= e($prix) ?></b><span class="muet"><?= e(a_venir((string) array_key_first($choix))) ?></span></div><?php endif ?></div><?php
+        <div class="bas"><?= prix_html($exemple) ?><button class="petit">Ajouter au panier</button></div></form>
+      <?php else: ?><div class="bas"><?= prix_html($exemple) ?><span class="muet"><?= e(a_venir((string) array_key_first($choix))) ?></span></div><?php endif ?></div><?php
 };
 $profils = $duos = [];
 for ($a = 1; $a <= 9; $a++) {
@@ -62,8 +62,8 @@ page('Les cours en ligne', function () use ($univers, $bouton, $lot, $famille, $
     <p class="lede">Des vidéos complètes, à regarder ici à votre rythme. Chaque cours est à <?= e(prix_affiche($unite)) ?>.</p></div>
   <section class="lots"><h2 class="sr-only">Plusieurs cours réunis</h2><?php
     $lot('pack', 'lot--noir'); $lot('essentiel'); $lot('trouver-son-profil');
-    $famille('Tout sur un profil', $f['profil']['resume'], $compte('profil-1'), prix_affiche(tarif('profil-1')), 'Choisir un profil', $profils);
-    $famille('Notre duo', $f['duo']['resume'], $compte('duo-1-2'), prix_affiche(tarif('duo-1-2')), 'Choisir votre duo', $duos); ?>
+    $famille('Tout sur un profil', $f['profil']['resume'], $compte('profil-1'), 'profil-1', 'Choisir un profil', $profils);
+    $famille('Notre duo', $f['duo']['resume'], $compte('duo-1-2'), 'duo-1-2', 'Choisir votre duo', $duos); ?>
   </section>
   <section class="serie"><h2 class="h2">Un univers <em>complet</em></h2><div class="lots lots--quatre"><?php
     foreach (['univers-theorie', 'univers-soi', 'univers-couple', 'univers-travail'] as $id) { $lot($id); } ?></div></section>

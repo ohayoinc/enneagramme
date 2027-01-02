@@ -114,6 +114,9 @@ def parcours(d):
     verifie("reçu dans le courriel d'achat", all(x in r for x in ("Les Services Ohayo Inc.", "TPS", "0,05 $ CA", "TVQ", "0,10 $ CA", "1,14 $ CA")))
     verifie("page merci avec le bon courriel", "anne@exemple.test" in a.va("/cours/merci.php")[2])
     verifie("durées : réelle pour ce cours, « environ » pour ce qui est prévu", all(x in liste.replace("\u00a0", " ") for x in ("25 min</p>", "23 vidéos · environ 4 h</p>")))
+    prix = re.sub(r"<[^>]+>", "", liste.replace("\u00a0", " "))
+    verifie("prix normal barré sur les bundles", all(x in prix for x in ("19,99 $ au lieu de 22,77 $", "12,99 $ au lieu de 14,85 $",
+        "17,99 $ au lieu de 20,79 $", "14,99 $ au lieu de 16,83 $", "69,99 $ au lieu de 95,04 $")))
     verifie("ni total à terme ni prix à l'unité sur la page des cours", not any(x in liste for x in ("à terme", "à l'unité", "moins cher", "prévus")))
     verifie("panier vidé après l'achat, cours déjà acheté refusé", "Panier (" not in a.va("/cours/")[2] and ajoute(a)[1].endswith("info=deja"))
     c, h = signe({"type": "checkout.session.completed", "data": {"object": s}})
@@ -204,6 +207,7 @@ def parcours(d):
     if time.strftime("%Y-%m") < "2027-02":
         verifie("bibliothèque pas en vente avant février", ajoute(q, "pack")[0] == 404 and "À venir en février 2027" in q.va("/cours/")[2])
     config(d, prix={"pack": 7499}, videos_essai=tous); q = Navigateur()
+    verifie("prix normal barré sur la bibliothèque", "74,99 $ au lieu de 269,28 $" in re.sub(r"<[^>]+>", "", q.va("/cours/")[2].replace("\u00a0", " ")))
     attendus = {"pack": 7499, "essentiel": 1999, "trouver-son-profil": 1299, "profil-3": 1799, "duo-1-2": 1499, "duo-4-4": 999,
         "univers-theorie": 4499, "univers-soi": 3999, "univers-couple": 6999, "univers-travail": 4299, COURS: 99}
     verifie("prix de chaque bundle", all(achete(Navigateur(), "x@exemple.test", i)["amount_total"] == v for i, v in attendus.items()))

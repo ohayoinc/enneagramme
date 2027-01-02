@@ -98,7 +98,7 @@ button.out{border:0;background:none;padding:0;cursor:pointer;font-family:var(--s
 .offres label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer}
 .offres label:has(:checked){border-color:#000;box-shadow:inset 0 0 0 .5px #000}
 .offres input{width:20px;height:20px;accent-color:#000}
-.offres b{font-weight:500}.offres>label>b{font-size:1.2rem;letter-spacing:-.02em;white-space:nowrap}
+.offres b{font-weight:500}.offres .prix b{font-size:1.2rem;letter-spacing:-.02em;white-space:nowrap}
 .offres small{display:block;font-size:13px;color:var(--muted)}
 /* tous les cours, panier */
 .tete{padding-top:clamp(3rem,6vw,5rem)}.tete .lede{margin-top:1.4rem;max-width:48ch}
@@ -195,3 +195,4 @@ header nav .sac{gap:.35rem}
 .vide{margin-top:2.2rem}.vide .pill{margin-top:1.4rem}
 .soon .art img{width:100%;height:100%;display:block;object-fit:cover;border-radius:0}.soon .art:has(img){opacity:1}
 @media(max-width:600px){.pli summary{flex-wrap:wrap;gap:.2rem 1rem}.pli summary span{flex:1 1 100%}.pli summary small{display:flex;flex:1;justify-content:space-between}}
+.prix{white-space:nowrap}.prix s{margin-left:.35rem;font-size:.95rem;font-weight:400;color:var(--muted)}.lot--noir .prix s{color:#cfcfcc}
